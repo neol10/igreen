@@ -33,11 +33,11 @@ function mapIgreenError(status, payload) {
   if (status === 429) {
     return "Muitas tentativas seguidas. Aguarde alguns segundos e tente novamente.";
   }
-  if (code === "DUPLICATE_REGISTRATION" || msg.includes("já cadastrad")) {
-    return "Essa conta ou CPF já possui um cadastro em andamento.";
+  if (code === "DUPLICATE_REGISTRATION" || msg.includes("já cadastrad") || msg.includes("duplic")) {
+    return "Essa conta, e-mail ou telefone já possui um cadastro em andamento.";
   }
   if (code === "LINKED_TO_OTHER_CONSULTANT") {
-    return "Esse CPF já está vinculado a outro licenciado.";
+    return "Esse documento já está vinculado a outro licenciado.";
   }
   if (code === "CONSULTANT_CONTACT_CONFLICT") {
     return "O telefone ou e-mail informado está em conflito com outro cadastro.";
@@ -59,11 +59,12 @@ function mapIgreenError(status, payload) {
   }
   if (status === 400 || status === 422 || code === "VALIDATION_ERROR" || code === "BUSINESS_RULE_VIOLATION") {
     if (msg.includes("cpf")) return "Confira o CPF informado e tente novamente.";
+    if (msg.includes("cnpj")) return "Confira o CNPJ informado e tente novamente.";
     if (msg.includes("cep")) return "Confira o CEP informado e tente novamente.";
     if (msg.includes("consum") || msg.includes("kwh")) return "Confira o consumo médio informado para a distribuidora selecionada.";
     if (msg.includes("email")) return "Confira o e-mail informado e tente novamente.";
     if (msg.includes("phone") || msg.includes("telefone") || msg.includes("celular")) return "Confira o número de celular com DDD e tente novamente.";
-    if (msg.includes("birth") || msg.includes("nasc") || msg.includes("idade")) return "O titular precisa ter 18 anos ou mais.";
+    if (msg.includes("birth") || msg.includes("nasc") || /\bidade\b/.test(msg) || msg.includes("18 anos")) return "O titular precisa ter 18 anos ou mais.";
     if (msg.includes("install") || msg.includes("instala")) return "Confira o número da instalação da sua fatura.";
     return "Alguns dados precisam de revisão. Confira os campos e tente novamente.";
   }
