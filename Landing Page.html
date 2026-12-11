@@ -1180,28 +1180,71 @@ function getSelectedDistGroup(){
   return currentDistGroups[uf][code]||null;
 }
 
-function getMinConsumptionForSelection(){
+function getLowestMinRule(g){
+  if(!g||!g.rules||!g.rules.length)return null;
+  return g.rules.slice().sort(function(a,b){
+    var minA=a.consumptionRange&&a.consumptionRange.min?Number(a.consumptionRange.min):0;
+    var minB=b.consumptionRange&&b.consumptionRange.min?Number(b.consumptionRange.min):0;
+    return minA-minB;
+  })[0];
+}
+
+function getRuleForConsumption(g,kwh){
+  if(!g||!g.rules||!g.rules.length)return null;
+  if(!(kwh>0))return getLowestMinRule(g);
+  var eligible=g.rules.filter(function(r){
+    var min=r.consumptionRange&&r.consumptionRange.min?Number(r.consumptionRange.min):0;
+    var max=r.consumptionRange&&r.consumptionRange.max?Number(r.consumptionRange.max):0;
+    return kwh>=min&&(max===0||kwh<=max);
+  });
+  if(!eligible.length)return null;
+  eligible.sort(function(a,b){
+    var minA=a.consumptionRange&&a.consumptionRange.min?Number(a.consumptionRange.min):0;
+    var minB=b.consumptionRange&&b.consumptionRange.min?Number(b.consumptionRange.min):0;
+    return minB-minA;
+  });
+  return eligible[0];
+}
+
+function validateConsumptionEligibility(showErr){
   var g=getSelectedDistGroup();
-  if(!g)return 1;
-  var minC=g.minConsumption||1;
-  var box=boxSel.value;
-  if(box&&g.energyBoxMinimum){
-    var key=box==="Monofásico"?"monofasico":(box==="Bifásico"?"bifasico":(box==="Trifásico"?"trifasico":""));
-    if(key&&g.energyBoxMinimum[key]>minC)minC=g.energyBoxMinimum[key];
+  var consEl=$("#consumption");
+  var raw=consEl.value.trim();
+  if(!g||!raw){return true;}
+  var kwh=parseFloat(raw);
+  if(!(kwh>0))return true;
+
+  var lowestRule=getLowestMinRule(g);
+  var lowestMin=lowestRule&&lowestRule.consumptionRange&&lowestRule.consumptionRange.min?Number(lowestRule.consumptionRange.min):1;
+  if(kwh<lowestMin){
+    if(showErr)setErr(consEl,"Para esta distribuidora, o consumo mínimo elegível é de "+lowestMin+" kWh/mês.");
+    return false;
   }
-  return minC;
+
+  var rule=getRuleForConsumption(g,kwh);
+  if(!rule){
+    if(showErr)setErr(consEl,"Esse consumo está fora da faixa atendida por esta distribuidora.");
+    return false;
+  }
+
+  var box=boxSel.value;
+  if(box&&rule.energyBoxMinimum){
+    var key=box==="Monofásico"?"monofasico":(box==="Bifásico"?"bifasico":(box==="Trifásico"?"trifasico":""));
+    var boxMin=key&&rule.energyBoxMinimum[key]?Number(rule.energyBoxMinimum[key]):0;
+    if(boxMin>0&&kwh<boxMin){
+      if(showErr)setErr(consEl,"Para ligação "+box+" nesta distribuidora, o consumo mínimo é de "+boxMin+" kWh/mês.");
+      return false;
+    }
+  }
+
+  clearErr(consEl);
+  return true;
 }
 
 function getApplicableDiscount(){
   var g=getSelectedDistGroup();
-  if(!g||!g.rules||!g.rules.length)return 0;
   var kwh=parseFloat($("#consumption").value)||0;
-  var matched=g.rules.filter(function(r){
-    var min=r.consumptionRange?Number(r.consumptionRange.min||0):0;
-    var max=r.consumptionRange?Number(r.consumptionRange.max||0):0;
-    return kwh>=min&&(max===0||kwh<=max);
-  });
-  var rule=matched.length?matched[matched.length-1]:g.rules[0];
+  var rule=getRuleForConsumption(g,kwh);
   if(rule&&Array.isArray(rule.discounts)&&rule.discounts.length){
     return rule.discounts[rule.discounts.length-1];
   }
@@ -1210,8 +1253,10 @@ function getApplicableDiscount(){
 
 function updateDistUI(){
   var g=getSelectedDistGroup();
+  var kwh=parseFloat($("#consumption").value)||0;
+  var rule=getRuleForConsumption(g,kwh)||getLowestMinRule(g);
   var authRow=$("#distributorAuthRow");
-  if(g&&g.requiresDistributorPassword){
+  if(rule&&rule.requiresDistributorPassword){
     authRow.hidden=false;
   }else{
     authRow.hidden=true;
@@ -1220,10 +1265,11 @@ function updateDistUI(){
     clearErr($("#distributorLogin"));
     clearErr($("#distributorPassword"));
   }
-  var minKwh=getMinConsumptionForSelection();
+  var lowestRule=getLowestMinRule(g);
+  var minKwh=lowestRule&&lowestRule.consumptionRange&&lowestRule.consumptionRange.min?Number(lowestRule.consumptionRange.min):1;
   var hint=$("#consumptionHint");
   if(g&&minKwh>1){
-    hint.textContent="Aparece na fatura como consumo do mês (mínimo "+minKwh+" kWh para esta distribuidora/ligação).";
+    hint.textContent="Aparece na fatura como consumo do mês (mínimo "+minKwh+" kWh para esta distribuidora).";
   }else{
     hint.textContent="Aparece na fatura como consumo do mês.";
   }
@@ -1304,13 +1350,26 @@ mask($("#phone"),function(v){v=digits(v).slice(0,11);
   if(v.length>2)return "("+v.slice(0,2)+") "+v.slice(2);
   if(v.length>0)return "("+v;
   return v;});
-["address","number","complement","neighborhood","city","installation","name","email","consumption","distributorLogin","distributorPassword"].forEach(function(id){
+["address","number","complement","neighborhood","city","installation","name","email","distributorLogin","distributorPassword"].forEach(function(id){
   var el=document.getElementById(id);
   if(el)el.addEventListener("input",function(){clearErr(el);});
 });
+$("#consumption").addEventListener("input",function(){
+  clearErr(this);
+  updateDistUI();
+  if(distSel.value&&this.value.trim())validateConsumptionEligibility(true);
+});
 ufSel.addEventListener("change",function(){clearErr(ufSel);loadDistributors(ufSel.value,null);});
-distSel.addEventListener("change",function(){clearErr(distSel);updateDistUI();});
-boxSel.addEventListener("change",function(){clearErr(boxSel);updateDistUI();});
+distSel.addEventListener("change",function(){
+  clearErr(distSel);
+  updateDistUI();
+  if($("#consumption").value.trim())validateConsumptionEligibility(true);
+});
+boxSel.addEventListener("change",function(){
+  clearErr(boxSel);
+  updateDistUI();
+  if(distSel.value&&$("#consumption").value.trim())validateConsumptionEligibility(true);
+});
 $("#birth").addEventListener("change",function(){clearErr(this);});
 $("#accept").addEventListener("change",function(){clearErr(this);});
 $("#whatsappCode").addEventListener("input",function(){
@@ -1566,14 +1625,12 @@ var validators={
     ok=req("consumption","Informe o consumo médio em kWh, como aparece na fatura.",function(v){return parseFloat(v)>0;})&&ok;
     ok=req("installation","Informe o número da instalação / unidade consumidora da fatura.",function(v){return digits(v).length>=4;})&&ok;
 
-    var minKwh=getMinConsumptionForSelection();
-    var kwhVal=parseFloat($("#consumption").value)||0;
-    if(ok&&kwhVal<minKwh){
-      setErr($("#consumption"),"Para esta distribuidora e tipo de ligação, o consumo mínimo é de "+minKwh+" kWh/mês.");
-      ok=false;
+    if(distSel.value&&parseFloat($("#consumption").value)>0){
+      if(!validateConsumptionEligibility(true))ok=false;
     }
     var g=getSelectedDistGroup();
-    if(g&&g.requiresDistributorPassword){
+    var rule=getRuleForConsumption(g,parseFloat($("#consumption").value)||0)||getLowestMinRule(g);
+    if(rule&&rule.requiresDistributorPassword){
       ok=req("distributorLogin","Informe o login do portal da distribuidora.")&&ok;
       ok=req("distributorPassword","Informe a senha do portal da distribuidora.")&&ok;
     }
