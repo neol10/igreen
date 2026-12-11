@@ -1022,6 +1022,11 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
           <dl id="reviewList"></dl>
         </div>
 
+        <div class="field" id="f-otherInstall" hidden style="margin-top:12px">
+          <label class="accept"><input type="checkbox" id="confirmOtherInstall"><span>Confirmo que esta unidade consumidora é de outro imóvel diferente do meu cadastro anterior.</span></label>
+          <div class="err" role="alert"></div>
+        </div>
+
         <div class="notice warn final-msg" id="submitErrMsg" role="alert" style="background:var(--error-bg);color:var(--error);border-color:rgba(179,38,30,.25)">
           <p id="submitErrText"></p>
         </div>
@@ -1035,6 +1040,24 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
           </div>
           <div class="verify-actions">
             <button type="button" class="btn ghost" id="btnResendCode" style="min-height:42px;padding:8px 14px;font-size:.88rem">Reenviar código</button>
+            <button type="button" class="btn ghost" id="btnToggleFixDocs" style="min-height:42px;padding:8px 14px;font-size:.88rem">Corrigir fatura ou documento</button>
+          </div>
+          <div id="fixDocsArea" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+            <div class="grid two">
+              <div class="field"><label for="fixDocType">Qual documento corrigir?</label>
+                <select id="fixDocType">
+                  <option value="energyBill">Fatura de energia</option>
+                  <option value="personalDocFront">Documento pessoal (frente)</option>
+                  <option value="personalDocBack">Documento pessoal (verso)</option>
+                  <option value="cnpjCard">Cartão CNPJ</option>
+                  <option value="socialContract">Contrato social (PDF)</option>
+                </select>
+              </div>
+              <div class="field"><label for="fixDocFile">Novo arquivo</label><input type="file" id="fixDocFile" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,application/pdf,image/*"></div>
+            </div>
+            <button type="button" class="btn" id="btnSendFixDoc" style="margin-top:10px;min-height:44px;padding:10px 16px;font-size:.92rem">Atualizar documento</button>
+            <div class="file-ok" id="fixDocOk"></div>
+            <div class="err" id="fixDocErr" role="alert" style="display:block"></div>
           </div>
           <div class="dev-code-hint" id="devCodeHint" hidden></div>
           <div class="err" id="verifyErr" role="alert" style="display:block;margin-top:8px"></div>
@@ -1446,6 +1469,46 @@ function clearPendingLead(){
   try{localStorage.removeItem("igreen_pending_lead");}catch(e){}
 }
 
+function newIdempotencyKey(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+  return "idemp-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+}
+var currentIdempotencyKey=newIdempotencyKey();
+var submitInFlight=false;
+
+function goToResumeState(info){
+  if(!info||!info.customerId)return;
+  createdCustomerId=info.customerId;
+  savePendingLead({customerId:createdCustomerId,docHash:(getPendingLead()&&getPendingLead().docHash)||"",devCode:info.devCode||null});
+  showStep(5,1);
+  $("#btnSubmit").hidden=true;
+  $("#btnBack").hidden=true;
+  if(info.nextStep==="completed"){
+    clearPendingLead();
+    $("#verifyBox").classList.remove("show");
+    $("#finalMsgTitle").textContent="Cadastro já concluído!";
+    $("#finalMsgBody").textContent=info.message||"Seu cadastro já está concluído e em análise.";
+    $("#finalMsg").classList.add("show");
+    $("#finalMsg").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+    return;
+  }
+  if(info.nextStep==="sign"&&info.signatureUrl){
+    $("#verifyBox").classList.remove("show");
+    $("#finalMsgTitle").textContent="Você já começou seu cadastro!";
+    $("#finalMsgBody").innerHTML='Vamos continuar de onde você parou, sem precisar preencher tudo de novo. <a href="'+String(info.signatureUrl).replace(/"/g,"")+'" target="_blank" rel="noopener noreferrer">Acessar assinatura do contrato</a>';
+    $("#finalMsg").classList.add("show");
+    $("#finalMsg").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+    return;
+  }
+  $("#verifyBox").classList.add("show");
+  $("#verifyLeadText").textContent=info.message||"Você já começou seu cadastro. Vamos continuar de onde você parou, sem precisar preencher tudo de novo.";
+  if(info.devCode){
+    $("#devCodeHint").hidden=false;
+    $("#devCodeHint").textContent="Ambiente de teste (DEV) — código gerado: "+info.devCode;
+  }
+  $("#verifyBox").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+}
+
 async function runDocCheck(docDigits){
   var type=getAccountType();
   var key=type+":"+docDigits;
@@ -1466,7 +1529,7 @@ async function runDocCheck(docDigits){
     if(res.ok&&json.ok&&json.blocked){
       docCheckBlocked=true;
       if(hasLocalPending){
-        $("#docBlockedText").textContent="Você já iniciou um cadastro neste aparelho que aguarda a confirmação do código do WhatsApp.";
+        $("#docBlockedText").textContent="Você já começou seu cadastro. Vamos continuar de onde você parou, sem precisar preencher tudo de novo.";
         $("#btnResumePending").hidden=false;
       }else{
         $("#docBlockedText").textContent=json.message||"Você já tem um cadastro em andamento com este documento. Se precisar de ajuda, fale com a gente.";
@@ -1474,8 +1537,14 @@ async function runDocCheck(docDigits){
       $("#docBlockedNotice").hidden=false;
       return;
     }
+    if(res.ok&&json.ok&&json.docHasPrevious){
+      $("#docBlockedText").textContent=hasLocalPending?"Você já começou seu cadastro. Vamos continuar de onde você parou, sem precisar preencher tudo de novo.":(json.message||"Encontramos um cadastro anterior com este documento.");
+      $("#docBlockedNotice").hidden=false;
+      if(hasLocalPending)$("#btnResumePending").hidden=false;
+      return;
+    }
     if(hasLocalPending){
-      $("#docBlockedText").textContent="Você iniciou um cadastro neste aparelho que aguarda a confirmação do código do WhatsApp.";
+      $("#docBlockedText").textContent="Você já começou seu cadastro. Vamos continuar de onde você parou, sem precisar preencher tudo de novo.";
       $("#docBlockedNotice").hidden=false;
       $("#btnResumePending").hidden=false;
     }
@@ -1513,7 +1582,9 @@ async function runInstallationCheck(){
   var comp=val("distributor");
   var uf=val("uf");
   if(instDigits.length<4||!comp||!uf)return;
-  var key=instDigits+"|"+comp+"|"+uf;
+  var type=getAccountType();
+  var docDigits=digits(type==="PJ"?val("cnpj"):val("cpf"));
+  var key=docDigits+"|"+instDigits+"|"+comp+"|"+uf;
   if(key===lastCheckedInst)return;
   lastCheckedInst=key;
   instCheckBlocked=false;
@@ -1521,9 +1592,13 @@ async function runInstallationCheck(){
     var res=await fetch("/api/lead/check",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({installationNumber:instDigits,powerCompany:comp,state:uf})
+      body:JSON.stringify({accountType:type,document:docDigits,installationNumber:instDigits,powerCompany:comp,state:uf})
     });
     var json=await res.json();
+    if(res.ok&&json.ok&&json.existing&&json.customerId){
+      goToResumeState(json);
+      return;
+    }
     if(res.ok&&json.ok&&json.blocked){
       instCheckBlocked=true;
       setErr($("#installation"),json.message||"Você já tem um cadastro em andamento com esta unidade consumidora.");
@@ -1558,19 +1633,18 @@ $("#email").addEventListener("input",function(){
 $$('input[name="accountType"]').forEach(function(r){
   r.addEventListener("change",syncAccountTypeUI);
 });
-$("#btnResumePending").addEventListener("click",function(){
+$("#btnResumePending").addEventListener("click",async function(){
   var pending=getPendingLead();
   if(!pending||!pending.customerId)return;
-  createdCustomerId=pending.customerId;
-  showStep(5,1);
-  $("#btnSubmit").hidden=true;
-  $("#btnBack").hidden=true;
-  $("#verifyBox").classList.add("show");
-  if(pending.devCode){
-    $("#devCodeHint").hidden=false;
-    $("#devCodeHint").textContent="Ambiente de teste (DEV) — código gerado: "+pending.devCode;
-  }
-  $("#verifyBox").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+  try{
+    var res=await fetch("/api/lead/status?customerId="+encodeURIComponent(pending.customerId));
+    var json=await res.json();
+    if(res.ok&&json.ok){
+      goToResumeState(json);
+      return;
+    }
+  }catch(e){}
+  goToResumeState({customerId:pending.customerId,nextStep:"verify_code",devCode:pending.devCode});
 });
 
 $("#installation").addEventListener("blur",runInstallationCheck);
@@ -2085,16 +2159,27 @@ function showSubmitError(msg){
   $("#submitErrMsg").classList.add("show");
 }
 
+$("#leadForm").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"&&submitInFlight)ev.preventDefault();
+});
+
 $("#leadForm").addEventListener("submit",async function(ev){
   ev.preventDefault();
+  if(submitInFlight)return;
   $("#submitErrMsg").classList.remove("show");
   if(!validators[5]()){firstInvalid();return;}
+  if(!$("#f-otherInstall").hidden&&!$("#confirmOtherInstall").checked){
+    setErr($("#confirmOtherInstall"),"Confirme que esta instalação é de outro imóvel para continuar.");
+    $("#confirmOtherInstall").focus();
+    return;
+  }
   if(!uploadedState.energyBill){
     showSubmitError("Para concluir o cadastro, envie a foto ou PDF da sua fatura de energia na Etapa 1.");
     return;
   }
+  submitInFlight=true;
   var btn=$("#btnSubmit");
-  btn.textContent="Enviando cadastro…";
+  btn.textContent="Confirmando cadastro…";
   btn.disabled=true;
   $("#btnBack").disabled=true;
   try{
@@ -2104,6 +2189,8 @@ $("#leadForm").addEventListener("submit",async function(ev){
     var payload={
       accountType:isPJ?"PJ":"PF",
       idsolcontratovalidacao:sessionId,
+      idempotencyKey:currentIdempotencyKey,
+      confirmOtherInstallation:Boolean($("#confirmOtherInstall").checked),
       attribution:adParams,
       data:{
         installationNumber:val("installation"),
@@ -2136,35 +2223,73 @@ $("#leadForm").addEventListener("submit",async function(ev){
       body:JSON.stringify(payload)
     });
     var json=await res.json();
+    if(res.status===409&&json.code==="CONFIRM_OTHER_INSTALLATION"){
+      $("#f-otherInstall").hidden=false;
+      showSubmitError(json.error);
+      return;
+    }
+    if(res.status===202&&json.pending){
+      showSubmitError(json.message||"Estamos confirmando seu cadastro. Aguarde alguns segundos e tente novamente.");
+      return;
+    }
     if(!res.ok||!json.ok){
       showSubmitError(json.error||"Não foi possível concluir seu cadastro agora. Tente novamente.");
       return;
     }
     createdCustomerId=json.customerId;
-    btn.hidden=true;
-    $("#btnBack").hidden=true;
+    var primaryDigits=digits(isPJ?val("cnpj"):cpfVal);
+    savePendingLead({customerId:createdCustomerId,docHash:primaryDigits.slice(-4),devCode:json.devCode||null});
 
-    if(json.nextStep==="verify_code"){
-      var primaryDigits=digits(isPJ?val("cnpj"):cpfVal);
-      savePendingLead({customerId:createdCustomerId,docHash:primaryDigits.slice(-4),devCode:json.devCode||null});
-      $("#verifyBox").classList.add("show");
-      if(json.devCode){
-        $("#devCodeHint").hidden=false;
-        $("#devCodeHint").textContent="Ambiente de teste (DEV) — código gerado: "+json.devCode;
-      }
-      $("#verifyBox").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+    if(json.resumed||json.recovered||json.nextStep==="verify_code"){
+      btn.hidden=true;
+      $("#btnBack").hidden=true;
+      goToResumeState(json);
       return;
     }
+    btn.hidden=true;
+    $("#btnBack").hidden=true;
     $("#finalMsgTitle").textContent="Cadastro recebido!";
     $("#finalMsgBody").textContent=json.message||"Seus dados foram enviados para análise.";
     $("#finalMsg").classList.add("show");
     $("#finalMsg").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
   }catch(err){
-    showSubmitError("Não foi possível concluir a comunicação agora. Tente novamente em instantes.");
+    showSubmitError("Estamos confirmando seu cadastro. Clique em concluir novamente em alguns segundos.");
   }finally{
+    submitInFlight=false;
     btn.textContent="Concluir cadastro";
     btn.disabled=false;
     $("#btnBack").disabled=false;
+  }
+});
+
+$("#btnToggleFixDocs").addEventListener("click",function(){
+  $("#fixDocsArea").hidden=!$("#fixDocsArea").hidden;
+});
+$("#btnSendFixDoc").addEventListener("click",async function(){
+  if(!createdCustomerId)return;
+  var errEl=$("#fixDocErr"),okEl=$("#fixDocOk");
+  errEl.textContent="";okEl.classList.remove("show");okEl.innerHTML="";
+  var fType=$("#fixDocType").value;
+  var input=$("#fixDocFile");
+  if(!input.files||!input.files.length){errEl.textContent="Selecione um arquivo para atualizar.";return;}
+  var btn=$("#btnSendFixDoc");
+  btn.disabled=true;btn.textContent="Enviando…";
+  try{
+    var readyFile=await prepareFileForUpload(input,fType==="socialContract");
+    var fd=new FormData();
+    fd.append("customerId",String(createdCustomerId));
+    fd.append("fileType",fType);
+    fd.append("file",readyFile,readyFile.name);
+    var res=await fetch("/api/lead/upload-existing",{method:"POST",body:fd});
+    var json=await res.json();
+    if(!res.ok||!json.ok)throw new Error(json.error||"Não foi possível atualizar.");
+    okEl.innerHTML='<span>✓ '+String(json.message||"Documento atualizado!")+"</span>";
+    okEl.classList.add("show");
+    input.value="";
+  }catch(err){
+    errEl.textContent=err&&err.message&&err.message!=="Failed to fetch"?err.message:"Falha ao atualizar o documento.";
+  }finally{
+    btn.disabled=false;btn.textContent="Atualizar documento";
   }
 });
 
@@ -2236,6 +2361,21 @@ $("#btnResendCode").addEventListener("click",async function(){
   }
 });
 showStep(1,0);
+(async function checkSavedPendingOnLoad(){
+  var pending=getPendingLead();
+  if(!pending||!pending.customerId)return;
+  try{
+    var res=await fetch("/api/lead/status?customerId="+encodeURIComponent(pending.customerId));
+    var json=await res.json();
+    if(res.ok&&json.ok&&(json.nextStep==="verify_code"||json.nextStep==="sign")){
+      $("#docBlockedText").textContent="Você já começou seu cadastro. Vamos continuar de onde você parou, sem precisar preencher tudo de novo.";
+      $("#docBlockedNotice").hidden=false;
+      $("#btnResumePending").hidden=false;
+    }else if(res.ok&&json.ok&&json.nextStep==="completed"){
+      clearPendingLead();
+    }
+  }catch(e){}
+})();
 
 /* ---------- Scrollspy & Sticky CTA ---------- */
 var navLinks=$$(".nav-links a");

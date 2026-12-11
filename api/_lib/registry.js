@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { head, put, BlobNotFoundError, BlobPreconditionFailedError } = require("@vercel/blob");
+const { head, get, put, del, BlobNotFoundError, BlobPreconditionFailedError } = require("@vercel/blob");
 
 function getSalt() {
   return process.env.REGISTRY_SALT || "";
@@ -25,61 +25,63 @@ function buildInstallationKey(installationNumber, powerCompany, state) {
   return `${inst}|${comp}|${uf}`;
 }
 
-async function existsInBlob(pathname) {
+function buildIdentityKey({ documentDigits, installationNumber, powerCompany, state }) {
+  const doc = String(documentDigits || "").replace(/\D/g, "");
+  const instKey = buildInstallationKey(installationNumber, powerCompany, state);
+  if (!doc || !instKey) return "";
+  return `${doc}|${instKey}`;
+}
+
+function getPaths({ documentDigits, email, installationNumber, powerCompany, state }) {
+  const idKey = buildIdentityKey({ documentDigits, installationNumber, powerCompany, state });
+  const instKey = buildInstallationKey(installationNumber, powerCompany, state);
+  return {
+    identityHash: idKey ? hashValue("id", idKey) : null,
+    identityPath: idKey ? `registry/identity/${hashValue("id", idKey)}.json` : null,
+    docHash: documentDigits ? hashValue("doc", documentDigits) : null,
+    docPath: documentDigits ? `registry/doc/${hashValue("doc", documentDigits)}.json` : null,
+    emailPath: email ? `registry/email/${hashValue("email", email)}.json` : null,
+    instPath: instKey ? `registry/installation/${hashValue("inst", instKey)}.json` : null,
+  };
+}
+
+async function readBlobJson(pathname) {
+  if (!pathname || !process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) return null;
   try {
-    await head(pathname);
-    return true;
+    const res = await get(pathname, { access: "private", useCache: false });
+    if (!res || !res.stream) return null;
+    const reader = res.stream.getReader();
+    const chunks = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch (err) {
     if (err instanceof BlobNotFoundError || err?.name === "BlobNotFoundError" || err?.status === 404) {
-      return false;
+      return null;
     }
     throw err;
   }
 }
 
-async function checkRegistryKeys({ documentDigits, email, installationNumber, powerCompany, state }) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) {
-    console.warn("[registry] Storage or salt not configured; skipping local registry check");
-    return { exists: false, matched: null };
-  }
-
-  const checks = [];
-  if (documentDigits) {
-    const docPath = `registry/doc/${hashValue("doc", documentDigits)}.json`;
-    checks.push(existsInBlob(docPath).then((hit) => (hit ? "doc" : null)));
-  }
-  if (email) {
-    const emailPath = `registry/email/${hashValue("email", email)}.json`;
-    checks.push(existsInBlob(emailPath).then((hit) => (hit ? "email" : null)));
-  }
-  const instKey = buildInstallationKey(installationNumber, powerCompany, state);
-  if (instKey) {
-    const instPath = `registry/installation/${hashValue("inst", instKey)}.json`;
-    checks.push(existsInBlob(instPath).then((hit) => (hit ? "installation" : null)));
-  }
-
-  if (!checks.length) return { exists: false, matched: null };
-
-  const results = await Promise.all(checks);
-  const matched = results.find(Boolean) || null;
-  return { exists: Boolean(matched), matched };
-}
-
-async function putRegistryRecord(pathname, payload) {
+async function putBlobJson(pathname, payload, allowOverwrite = false) {
   try {
     await put(pathname, JSON.stringify(payload), {
       access: "private",
       addRandomSuffix: false,
-      allowOverwrite: false,
+      allowOverwrite,
       contentType: "application/json",
     });
     return { written: true, conflict: false };
   } catch (err) {
     if (
-      err instanceof BlobPreconditionFailedError ||
-      err?.name === "BlobPreconditionFailedError" ||
-      err?.status === 412 ||
-      String(err?.message || "").toLowerCase().includes("already exists")
+      !allowOverwrite &&
+      (err instanceof BlobPreconditionFailedError ||
+        err?.name === "BlobPreconditionFailedError" ||
+        err?.status === 412 ||
+        String(err?.message || "").toLowerCase().includes("already exists"))
     ) {
       return { written: false, conflict: true };
     }
@@ -87,48 +89,96 @@ async function putRegistryRecord(pathname, payload) {
   }
 }
 
-async function writeRegistryKeys({
-  documentDigits,
-  email,
-  installationNumber,
-  powerCompany,
-  state,
-  customerId,
-  accountType,
-  status,
-}) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) {
-    console.warn("[registry] Storage or salt not configured; skipping write");
-    return { ok: false, skipped: true };
+async function acquireIdentityClaim(identityPath, idempotencyKey) {
+  if (!identityPath || !process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) {
+    return { acquired: true, skipped: true };
   }
 
-  const record = {
-    customerId,
-    accountType,
-    status: status || "CREATED",
+  const claimPayload = {
+    state: "creating",
+    idempotencyKey,
     createdAt: new Date().toISOString(),
   };
 
-  const writes = [];
-  if (documentDigits) {
-    writes.push(putRegistryRecord(`registry/doc/${hashValue("doc", documentDigits)}.json`, record));
-  }
-  if (email) {
-    writes.push(putRegistryRecord(`registry/email/${hashValue("email", email)}.json`, record));
-  }
-  const instKey = buildInstallationKey(installationNumber, powerCompany, state);
-  if (instKey) {
-    writes.push(putRegistryRecord(`registry/installation/${hashValue("inst", instKey)}.json`, record));
+  const firstTry = await putBlobJson(identityPath, claimPayload, false);
+  if (firstTry.written) {
+    return { acquired: true, skipped: false };
   }
 
-  const results = await Promise.all(writes);
+  // Claim já existe! Faz poll até virar 'created' ou expirar
+  for (let i = 0; i < 8; i += 1) {
+    const existing = await readBlobJson(identityPath);
+    if (!existing) {
+      // Foi liberado (ex: erro de validação na outra requisição) -> tenta adquirir novamente
+      const retry = await putBlobJson(identityPath, claimPayload, false);
+      if (retry.written) return { acquired: true, skipped: false };
+    } else if (existing.state === "created" && existing.customerId) {
+      return { acquired: false, existing };
+    } else if (existing.state === "creating") {
+      const ageMs = Date.now() - new Date(existing.createdAt || 0).getTime();
+      if (ageMs > 120000) {
+        // Claim órfão (> 2 min) -> sobrescreve com novo claim
+        await putBlobJson(identityPath, claimPayload, true);
+        return { acquired: true, skipped: false };
+      }
+    }
+    await new Promise((r) => setTimeout(r, 850));
+  }
+
+  const finalCheck = await readBlobJson(identityPath);
+  if (finalCheck && finalCheck.state === "created" && finalCheck.customerId) {
+    return { acquired: false, existing: finalCheck };
+  }
   return {
-    ok: true,
-    conflicts: results.filter((r) => r.conflict).length,
+    acquired: false,
+    pendingCreation: true,
+    idempotencyKey: finalCheck?.idempotencyKey || idempotencyKey,
   };
 }
 
+async function finalizeIdentityClaim(paths, { customerId, accountType, status, idempotencyKey, stage }) {
+  if (!paths.identityPath || !process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) return;
+  const now = new Date().toISOString();
+  const identityRecord = {
+    state: "created",
+    customerId,
+    accountType,
+    status: status || "CREATED",
+    stage: stage || "verify_code",
+    idempotencyKey: idempotencyKey || null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await putBlobJson(paths.identityPath, identityRecord, true);
+
+  const indexRecord = {
+    identityHash: paths.identityHash,
+    docHash: paths.docHash,
+    customerId,
+    accountType,
+    status: status || "CREATED",
+    createdAt: now,
+  };
+  const writes = [];
+  if (paths.docPath) writes.push(putBlobJson(paths.docPath, indexRecord, false));
+  if (paths.emailPath) writes.push(putBlobJson(paths.emailPath, indexRecord, false));
+  if (paths.instPath) writes.push(putBlobJson(paths.instPath, indexRecord, false));
+  await Promise.all(writes);
+}
+
+async function releaseIdentityClaim(identityPath) {
+  if (!identityPath || !process.env.BLOB_READ_WRITE_TOKEN || !getSalt()) return;
+  try {
+    await del(identityPath);
+  } catch (err) {
+    console.warn("[registry] release claim failed:", err?.message || "unknown");
+  }
+}
+
 module.exports = {
-  checkRegistryKeys,
-  writeRegistryKeys,
+  getPaths,
+  readBlobJson,
+  acquireIdentityClaim,
+  finalizeIdentityClaim,
+  releaseIdentityClaim,
 };
