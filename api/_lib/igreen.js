@@ -95,6 +95,7 @@ async function igreenFetch(path, options = {}) {
   const reqHeaders = {
     Authorization: `Bearer ${token}`,
     Accept: "application/json",
+    "User-Agent": "Mozilla/5.0 (compatible; ConexaoGreen/1.0)",
     ...headers,
   };
 
@@ -123,11 +124,13 @@ async function igreenFetch(path, options = {}) {
       const requestId = payload?.meta?.requestId || res.headers.get("x-request-id") || null;
 
       if (!res.ok) {
+        const isCloudflare = !contentType.includes("application/json") && String(payload?.raw || "").includes("Cloudflare");
         console.warn("[igreen] API error", {
           env,
           method,
           path: path.split("?")[0],
           status: res.status,
+          isCloudflare,
           code: payload?.error?.code || null,
           requestId,
         });

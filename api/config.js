@@ -25,10 +25,14 @@ module.exports = async function handler(req, res) {
   });
 
   if (!result.ok) {
-    return sendJson(res, result.status >= 500 ? 502 : result.status, {
+    const errBody = {
       ok: false,
       error: result.userMessage,
-    });
+    };
+    if (result.status === 403 && process.env.IGREEN_ENV !== "prod") {
+      errBody.diag = result.payload?.error?.code || (result.payload?.raw ? "html_block" : "api_403");
+    }
+    return sendJson(res, result.status >= 500 ? 502 : result.status, errBody);
   }
 
   const states = Array.isArray(result.payload?.data) ? result.payload.data : [];
