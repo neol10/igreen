@@ -1,6 +1,6 @@
 const { igreenFetch, sendJson } = require("../_lib/igreen");
 
-const ALLOWED_FILE_TYPES = ["energyBill", "personalDocFront", "personalDocBack"];
+const ALLOWED_FILE_TYPES = ["energyBill", "personalDocFront", "personalDocBack", "cnpjCard", "socialContract"];
 const ALLOWED_MIMES = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
 
 function readRawBody(req, maxBytes = 4.4 * 1024 * 1024) {
@@ -62,7 +62,14 @@ async function handler(req, res) {
   }
 
   const mime = String(file.type || "").toLowerCase();
-  if (mime && !ALLOWED_MIMES.includes(mime)) {
+  if (fileType === "socialContract") {
+    if (mime !== "application/pdf") {
+      return sendJson(res, 400, {
+        ok: false,
+        error: "O contrato social precisa ser enviado em PDF.",
+      });
+    }
+  } else if (mime && !ALLOWED_MIMES.includes(mime)) {
     return sendJson(res, 400, {
       ok: false,
       error: "Formato não aceito. Envie em PDF, JPG ou PNG.",

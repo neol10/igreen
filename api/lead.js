@@ -16,6 +16,23 @@ function validCPF(v) {
   return calc(9) === parseInt(d[9], 10) && calc(10) === parseInt(d[10], 10);
 }
 
+function validCNPJ(v) {
+  const d = digits(v);
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const calc = (len) => {
+    let sum = 0;
+    let pos = len - 7;
+    for (let i = len; i >= 1; i -= 1) {
+      sum += parseInt(d[len - i], 10) * pos;
+      pos -= 1;
+      if (pos < 2) pos = 9;
+    }
+    const mod = sum % 11;
+    return mod < 2 ? 0 : 11 - mod;
+  };
+  return calc(12) === parseInt(d[12], 10) && calc(13) === parseInt(d[13], 10);
+}
+
 function isAdult(birthDate) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(birthDate || ""))) return false;
   const d = new Date(`${birthDate}T00:00:00`);
@@ -56,9 +73,13 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { ok: false, error: "Dados inválidos enviados ao servidor." });
   }
 
+  const accountType = String(body?.accountType || "PF").toUpperCase() === "PJ" ? "PJ" : "PF";
   const d = body?.data || {};
   const idsol = parseInt(String(body?.idsolcontratovalidacao || d.idsolcontratovalidacao || ""), 10);
   const cpfDigits = digits(d.cpf);
+  const cnpjDigits = digits(d.cnpj);
+  const companyName = String(d.companyName || "").trim();
+  const companyFantasyName = String(d.companyFantasyName || "").trim();
   const cepDigits = digits(d.cep);
   const phoneDigits = digits(d.phone);
   const email = String(d.email || "").trim();
@@ -76,6 +97,14 @@ module.exports = async function handler(req, res) {
 
   if (!Number.isInteger(idsol) || idsol <= 0) {
     return sendJson(res, 400, { ok: false, error: "Envie sua fatura e documento antes de concluir." });
+  }
+  if (accountType === "PJ") {
+    if (!validCNPJ(cnpjDigits)) {
+      return sendJson(res, 400, { ok: false, error: "Confira o CNPJ informado e tente novamente." });
+    }
+    if (companyName.length < 3) {
+      return sendJson(res, 400, { ok: false, error: "Informe a razão social da empresa." });
+    }
   }
   if (!validCPF(cpfDigits)) {
     return sendJson(res, 400, { ok: false, error: "Confira o CPF informado e tente novamente." });
@@ -102,7 +131,23 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { ok: false, error: "Selecione o tipo de caixa de energia." });
   }
 
-  // 1. Checagens prévias: cliente existente e vínculo com outro consultor
+  // 1. Checagens prévias: cliente existente e vínculo com outro consultor (trava no servidor)
+  const primaryDoc = accountType === "PJ" ? cnpjDigits : cpfDigits;
+  const checkConsultant = await igreenFetch(
+    `/customers/check-consultant?document=${encodeURIComponent(primaryDoc)}`,
+    { method: "GET", timeoutMs: 15000, retries: 1 }
+  );
+  if (checkConsultant.ok && checkConsultant.payload?.data?.exists === true) {
+    return sendJson(res, 409, {
+      ok: false,
+      code: "LINKED_TO_OTHER_CONSULTANT",
+      error:
+        accountType === "PJ"
+          ? "Esse CNPJ já está vinculado a outro licenciado."
+          : "Esse CPF já está vinculado a outro licenciado.",
+    });
+  }
+
   const checkCustomer = await igreenFetch(
     `/customer/check?document=${encodeURIComponent(cpfDigits)}&email=${encodeURIComponent(email)}`,
     { method: "GET", timeoutMs: 15000, retries: 1 }
@@ -110,18 +155,8 @@ module.exports = async function handler(req, res) {
   if (checkCustomer.ok && checkCustomer.payload?.data?.exists === true) {
     return sendJson(res, 409, {
       ok: false,
-      error: "Esse CPF ou e-mail já possui um cadastro em andamento na iGreen.",
-    });
-  }
-
-  const checkConsultant = await igreenFetch(
-    `/customers/check-consultant?document=${encodeURIComponent(cpfDigits)}`,
-    { method: "GET", timeoutMs: 15000, retries: 1 }
-  );
-  if (checkConsultant.ok && checkConsultant.payload?.data?.exists === true) {
-    return sendJson(res, 409, {
-      ok: false,
-      error: "Esse CPF já está vinculado a outro licenciado.",
+      code: "EMAIL_IN_USE",
+      error: "Esse e-mail já possui um cadastro em andamento na iGreen.",
     });
   }
 
@@ -145,6 +180,12 @@ module.exports = async function handler(req, res) {
     idsolcontratovalidacao: idsol,
     sendcontract: false,
   };
+
+  if (accountType === "PJ") {
+    connectionData.cnpj = cnpjDigits;
+    connectionData.companyName = companyName;
+    if (companyFantasyName) connectionData.companyFantasyName = companyFantasyName.slice(0, 120);
+  }
 
   if (d.complement) connectionData.complement = String(d.complement).trim().slice(0, 120);
   if (typeof d.discount === "number" && d.discount > 0) connectionData.discount = d.discount;
