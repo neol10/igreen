@@ -1,4 +1,4 @@
-const { igreenFetch, isDevEnv, sendJson } = require("../_lib/igreen");
+const { igreenFetch, isDevEnv, sendJson } = require("./_lib/igreen");
 
 function digits(v) {
   return String(v || "").replace(/\D/g, "");
