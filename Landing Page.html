@@ -498,7 +498,7 @@ legend{font-size:1.35rem;font-weight:800;padding:0;margin-bottom:6px}
 @media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
 .field label{font-weight:600;font-size:.93rem;display:block;margin-bottom:6px}
 .field .hint{font-size:.84rem;color:var(--muted);margin-top:5px}
-.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=date],.field input[type=number],.field select{
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=date],.field input[type=number],.field input[type=password],.field select{
   width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
   background:var(--surface);color:var(--ink);font-size:1rem;
   transition:border-color 180ms ease,box-shadow 180ms ease;
@@ -548,6 +548,19 @@ legend{font-size:1.35rem;font-weight:800;padding:0;margin-bottom:6px}
 .review dd{margin:0;font-weight:600;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}
 .final-msg{display:none;margin-top:20px}
 .final-msg.show{display:block}
+.upload-status{display:none;align-items:center;gap:10px;margin-top:10px;font-size:.9rem;font-weight:600;color:var(--green-dark)}
+@media(prefers-color-scheme:dark){.upload-status{color:var(--lime)}}
+.upload-status.show{display:flex}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verify-box{display:none;margin-top:22px;padding:20px;border-radius:14px;background:var(--ok-bg);border:1.5px solid var(--green)}
+.verify-box.show{display:block}
+.verify-box h3{margin:0 0 6px;font-size:1.1rem}
+.verify-box p{margin:0 0 14px;color:var(--muted);font-size:.94rem}
+.verify-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.verify-row input{flex:1 1 160px;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1.25rem;font-weight:700;letter-spacing:.22em;text-align:center;font-variant-numeric:tabular-nums}
+.verify-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.dev-code-hint{font-size:.82rem;color:var(--muted);margin-top:8px}
 
 /* Diagnóstico + Rodapé */
 details.diag{border:1px dashed var(--line);border-radius:12px;padding:6px 16px;margin-top:26px;color:var(--muted);font-size:.88rem}
@@ -863,7 +876,6 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
 
     <form class="form-card l-brackets reveal-once" id="leadForm" novalidate>
       <span class="br-bl" aria-hidden="true"></span><span class="br-br" aria-hidden="true"></span>
-      <div class="notice warn" style="margin-top:0"><p><strong>Versão de apresentação:</strong> esta página ainda está sendo conectada ao sistema da iGreen. Você pode percorrer e conferir todas as etapas, mas nenhum cadastro é enviado nesta fase — o envio real será ativado na integração.</p></div>
       <div class="progress-head"><span id="stepTitle">Etapa 1 de 5 — Sua fatura</span><span id="stepPct">20%</span></div>
       <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
@@ -879,8 +891,9 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
         <div class="field" id="f-billFile" style="margin-top:18px">
           <div class="upload">
             <label for="billFile">Enviar fatura de energia</label>
-            <p>Formatos aceitos: <strong>PDF, JPG ou PNG</strong>. Foto nítida, sem cortes, mostrando a fatura inteira. Fotos em HEIC (iPhone) ou WEBP não são aceitas — nesse caso, envie o PDF da distribuidora ou uma captura de tela da fatura.</p>
-            <input type="file" id="billFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <p>Formatos aceitos: <strong>PDF (até 4 MB), JPG ou PNG</strong>. Foto nítida, sem cortes, mostrando a fatura inteira. Fotos de celular (incluindo HEIC/WEBP quando suportado) são otimizadas automaticamente antes do envio.</p>
+            <input type="file" id="billFile" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,application/pdf,image/*">
+            <div class="upload-status" id="billUploadStatus"><span class="spin" aria-hidden="true"></span><span>Enviando e lendo sua fatura… isso pode levar até 90 segundos.</span></div>
             <div class="file-ok" id="billFileOk"></div>
           </div>
           <div class="err" role="alert"></div>
@@ -893,12 +906,30 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
         <p class="step-help">Confira esses dados na sua fatura. Eles definem qual desconto vale para a sua unidade.</p>
         <div class="grid two">
           <div class="field" id="f-cep"><label for="cep">CEP</label><input id="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><div class="err" role="alert"></div></div>
-          <div class="field" id="f-city"><label for="city">Cidade</label><input id="city" type="text" autocomplete="address-level2" placeholder="Sua cidade"><div class="err" role="alert"></div></div>
           <div class="field" id="f-uf"><label for="uf">Estado (UF)</label>
             <select id="uf"><option value="">Selecione…</option></select><div class="err" role="alert"></div></div>
-          <div class="field" id="f-distributor"><label for="distributor">Distribuidora de energia</label><input id="distributor" type="text" placeholder="Ex.: a empresa que emite sua fatura"><div class="hint">Está no topo da fatura.</div><div class="err" role="alert"></div></div>
-          <div class="field" id="f-consumption"><label for="consumption">Consumo médio (kWh/mês)</label><input id="consumption" type="number" inputmode="numeric" min="1" placeholder="Ex.: 250"><div class="hint">Aparece na fatura como consumo do mês.</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-address"><label for="address">Endereço (Rua / Avenida)</label><input id="address" type="text" autocomplete="street-address" placeholder="Nome da rua ou avenida"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-number"><label for="number">Número</label><input id="number" type="text" placeholder="Ex.: 123 ou S/N"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-complement"><label for="complement">Complemento (opcional)</label><input id="complement" type="text" placeholder="Apto, bloco, casa…"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-neighborhood"><label for="neighborhood">Bairro</label><input id="neighborhood" type="text" placeholder="Seu bairro"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-city"><label for="city">Cidade</label><input id="city" type="text" autocomplete="address-level2" placeholder="Sua cidade"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-distributor"><label for="distributor">Distribuidora de energia</label>
+            <select id="distributor"><option value="">Selecione o estado primeiro…</option></select>
+            <div class="hint">Está no topo da fatura.</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-energyBoxType"><label for="energyBoxType">Tipo de caixa de energia</label>
+            <select id="energyBoxType">
+              <option value="">Selecione…</option>
+              <option value="Monofásico">Monofásico</option>
+              <option value="Bifásico">Bifásico</option>
+              <option value="Trifásico">Trifásico</option>
+            </select>
+            <div class="hint">Informação presente na fatura (padrão de ligação).</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-consumption"><label for="consumption">Consumo médio (kWh/mês)</label><input id="consumption" type="number" inputmode="numeric" min="1" placeholder="Ex.: 250"><div class="hint" id="consumptionHint">Aparece na fatura como consumo do mês.</div><div class="err" role="alert"></div></div>
           <div class="field" id="f-installation"><label for="installation">Número da instalação / unidade consumidora</label><input id="installation" type="text" inputmode="numeric" placeholder="Número impresso na fatura"><div class="err" role="alert"></div></div>
+        </div>
+        <div class="grid two" id="distributorAuthRow" hidden style="margin-top:16px">
+          <div class="field" id="f-distributorLogin"><label for="distributorLogin">Login na distribuidora</label><input id="distributorLogin" type="text" autocomplete="off" placeholder="CPF/e-mail usado no portal da distribuidora"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-distributorPassword"><label for="distributorPassword">Senha da distribuidora</label><input id="distributorPassword" type="password" autocomplete="off" placeholder="Senha do portal da distribuidora"><div class="hint">Usada apenas para validar sua unidade na distribuidora selecionada.</div><div class="err" role="alert"></div></div>
         </div>
       </fieldset>
 
@@ -918,18 +949,20 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
       <!-- Etapa 4 -->
       <fieldset data-step="4">
         <legend>Documento pessoal</legend>
-        <p class="step-help">Foto legível da frente e do verso do documento do titular. Sem reflexo e sem cortar as bordas.</p>
+        <p class="step-help">Foto legível da frente do documento do titular (verso opcional). Sem reflexo e sem cortar as bordas.</p>
         <div class="grid two">
           <div class="field" id="f-docFront"><div class="upload">
-            <label for="docFront">Frente do documento</label>
-            <p>PDF, JPG ou PNG. HEIC/WEBP não são aceitos.</p>
-            <input type="file" id="docFront" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <label for="docFront">Frente do documento (obrigatório)</label>
+            <p>PDF (até 4 MB), JPG ou PNG.</p>
+            <input type="file" id="docFront" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,application/pdf,image/*">
+            <div class="upload-status" id="docFrontStatus"><span class="spin" aria-hidden="true"></span><span>Enviando e conferindo documento…</span></div>
             <div class="file-ok" id="docFrontOk"></div>
           </div><div class="err" role="alert"></div></div>
           <div class="field" id="f-docBack"><div class="upload">
-            <label for="docBack">Verso do documento</label>
-            <p>PDF, JPG ou PNG. HEIC/WEBP não são aceitos.</p>
-            <input type="file" id="docBack" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <label for="docBack">Verso do documento (opcional)</label>
+            <p>PDF (até 4 MB), JPG ou PNG.</p>
+            <input type="file" id="docBack" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,application/pdf,image/*">
+            <div class="upload-status" id="docBackStatus"><span class="spin" aria-hidden="true"></span><span>Enviando verso…</span></div>
             <div class="file-ok" id="docBackOk"></div>
           </div><div class="err" role="alert"></div></div>
         </div>
@@ -939,16 +972,12 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
       <!-- Etapa 5 -->
       <fieldset data-step="5">
         <legend>Termos e conferência final</legend>
-        <p class="step-help">Leia o resumo abaixo e confira seus dados antes de concluir.</p>
-        <div class="terms-box" tabindex="0" aria-label="Resumo dos termos">
-          <p><strong>Resumo para leitura.</strong> O texto oficial e completo dos termos e do contrato é apresentado no fluxo oficial de adesão da iGreen/Conexão Green antes da assinatura. Este resumo não substitui esse documento.</p>
-          <p>Ao concluir o cadastro, você solicita a análise da sua unidade consumidora para aplicação de desconto de pelo menos 10% sobre a conta de energia, sem instalação de placas, sem obra e sem investimento inicial.</p>
-          <p>O percentual final do desconto depende do estado, da distribuidora, do consumo e da leitura da fatura enviada, e é confirmado após a análise.</p>
-          <p>Você declara que os dados informados são do titular da fatura e que os documentos enviados são verdadeiros e legíveis. Dados incorretos ou documentos ilegíveis podem atrasar ou impedir a conclusão do cadastro.</p>
-          <p>Você autoriza o contato pelos canais informados (celular/WhatsApp e e-mail) para orientações sobre o andamento do cadastro.</p>
+        <p class="step-help">Leia os termos abaixo e confira seus dados antes de concluir.</p>
+        <div class="terms-box" id="termsBox" tabindex="0" aria-label="Resumo dos termos">
+          <p>Carregando os termos aplicáveis à sua distribuidora…</p>
         </div>
         <div class="field" id="f-accept">
-          <label class="accept"><input type="checkbox" id="accept"><span>Li o resumo acima e concordo em seguir para a leitura e aceite dos termos oficiais de adesão.</span></label>
+          <label class="accept"><input type="checkbox" id="accept"><span>Li os termos acima e concordo em seguir com o cadastro.</span></label>
           <div class="err" role="alert"></div>
         </div>
 
@@ -957,23 +986,36 @@ footer p{margin:8px 0;max-width:54em;font-size:.94rem}
           <dl id="reviewList"></dl>
         </div>
 
-        <div class="notice warn final-msg" id="finalMsg" role="status">
-          <p><strong>Seus dados foram conferidos nesta página, mas ainda não foram enviados.</strong></p>
-          <p style="margin-top:6px">A conexão desta página com o sistema da iGreen está em fase de integração. Assim que ela estiver ativa, este botão enviará seu cadastro diretamente para análise, vinculado ao licenciado responsável. Nenhum dado foi transmitido agora.</p>
+        <div class="notice warn final-msg" id="submitErrMsg" role="alert" style="background:var(--error-bg);color:var(--error);border-color:rgba(179,38,30,.25)">
+          <p id="submitErrText"></p>
+        </div>
+
+        <div class="verify-box" id="verifyBox">
+          <h3>Confirme o código do WhatsApp</h3>
+          <p id="verifyLeadText">Digite o código de 6 dígitos enviado para o seu WhatsApp para finalizar seu cadastro.</p>
+          <div class="verify-row">
+            <input id="whatsappCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos">
+            <button type="button" class="btn" id="btnVerifyCode">Confirmar código</button>
+          </div>
+          <div class="verify-actions">
+            <button type="button" class="btn ghost" id="btnResendCode" style="min-height:42px;padding:8px 14px;font-size:.88rem">Reenviar código</button>
+          </div>
+          <div class="dev-code-hint" id="devCodeHint" hidden></div>
+          <div class="err" id="verifyErr" role="alert" style="display:block;margin-top:8px"></div>
+        </div>
+
+        <div class="notice ok final-msg" id="finalMsg" role="status">
+          <p><strong id="finalMsgTitle">Cadastro concluído!</strong></p>
+          <p id="finalMsgBody" style="margin-top:6px"></p>
         </div>
       </fieldset>
 
       <div class="form-nav">
         <button type="button" class="btn ghost" id="btnBack" hidden>← Voltar</button>
         <button type="button" class="btn" id="btnNext">Continuar →</button>
-        <button type="submit" class="btn lime" id="btnSubmit" hidden>Concluir e conferir envio</button>
+        <button type="submit" class="btn lime" id="btnSubmit" hidden>Concluir cadastro</button>
       </div>
     </form>
-
-    <details class="diag">
-      <summary>Diagnóstico da visita (para teste)</summary>
-      <p id="diagBody">Verificando parâmetros do anúncio…</p>
-    </details>
   </div>
 </section>
 </main>
@@ -1000,22 +1042,22 @@ var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s
 var REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var HAS_GSAP=typeof window.gsap!=="undefined"&&typeof window.ScrollTrigger!=="undefined";
 
-/* ---------- Parâmetros do anúncio (capturados e preservados em memória) ---------- */
+/* ---------- Parâmetros do anúncio (capturados e salvos em localStorage) ---------- */
 var PARAM_KEYS=["click_id","pixel_id","CampaignID","adSETID","CreativeID","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
 var adParams={};
 try{
-  var qs=new URLSearchParams(window.location.search);
-  PARAM_KEYS.forEach(function(k){var v=qs.get(k);if(v)adParams[k]=v;});
+  var savedRaw=localStorage.getItem("igreen_kwai_attr");
+  if(savedRaw){
+    var parsedAttr=JSON.parse(savedRaw);
+    if(parsedAttr&&typeof parsedAttr==="object")adParams=parsedAttr;
+  }
 }catch(e){}
-var diag=$("#diagBody");
-var found=Object.keys(adParams);
-if(found.length){
-  diag.innerHTML="Parâmetros capturados e preservados para o cadastro:<br>"+found.map(function(k){
-    return "<code>"+k+" = "+String(adParams[k]).replace(/[<>&"]/g,"")+"</code>";
-  }).join("<br>");
-}else{
-  diag.textContent="Nenhum parâmetro de anúncio (click_id, pixel_id, UTMs) veio nesta visita. Ao chegar pelo anúncio, eles são capturados e preservados automaticamente.";
-}
+try{
+  var qs=new URLSearchParams(window.location.search);
+  var changed=false;
+  PARAM_KEYS.forEach(function(k){var v=qs.get(k);if(v){adParams[k]=v;changed=true;}});
+  if(changed)localStorage.setItem("igreen_kwai_attr",JSON.stringify(adParams));
+}catch(e){}
 
 /* ---------- Vídeos (espaços reservados) ---------- */
 $$("[data-video]").forEach(function(btn){
@@ -1092,15 +1134,166 @@ $$("details.faq").forEach(function(det){
   });
 });
 
-/* ---------- UF ---------- */
+/* ---------- UF + Distribuidoras (/api/config) + CEP (/api/address) ---------- */
 var UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 var ufSel=$("#uf");
+var distSel=$("#distributor");
+var boxSel=$("#energyBoxType");
 UFS.forEach(function(u){var o=document.createElement("option");o.value=u;o.textContent=u;ufSel.appendChild(o);});
+
+var stateConfigs={};
+var currentDistGroups={};
+
+function setDistOptions(uf,preselectCode){
+  distSel.innerHTML="";
+  if(!uf){
+    distSel.innerHTML='<option value="">Selecione o estado primeiro…</option>';
+    updateDistUI();
+    return;
+  }
+  var groups=currentDistGroups[uf]||{};
+  var codes=Object.keys(groups);
+  if(!codes.length){
+    distSel.innerHTML='<option value="">Nenhuma distribuidora disponível para '+uf+'</option>';
+    updateDistUI();
+    return;
+  }
+  var def=document.createElement("option");
+  def.value="";def.textContent="Selecione a distribuidora…";
+  distSel.appendChild(def);
+  codes.forEach(function(code){
+    var g=groups[code];
+    var o=document.createElement("option");
+    o.value=code;
+    o.textContent=g.label||code;
+    distSel.appendChild(o);
+  });
+  if(preselectCode&&groups[preselectCode]){
+    distSel.value=preselectCode;
+  }
+  updateDistUI();
+}
+
+function getSelectedDistGroup(){
+  var uf=ufSel.value,code=distSel.value;
+  if(!uf||!code||!currentDistGroups[uf])return null;
+  return currentDistGroups[uf][code]||null;
+}
+
+function getMinConsumptionForSelection(){
+  var g=getSelectedDistGroup();
+  if(!g)return 1;
+  var minC=g.minConsumption||1;
+  var box=boxSel.value;
+  if(box&&g.energyBoxMinimum){
+    var key=box==="Monofásico"?"monofasico":(box==="Bifásico"?"bifasico":(box==="Trifásico"?"trifasico":""));
+    if(key&&g.energyBoxMinimum[key]>minC)minC=g.energyBoxMinimum[key];
+  }
+  return minC;
+}
+
+function getApplicableDiscount(){
+  var g=getSelectedDistGroup();
+  if(!g||!g.rules||!g.rules.length)return 0;
+  var kwh=parseFloat($("#consumption").value)||0;
+  var matched=g.rules.filter(function(r){
+    var min=r.consumptionRange?Number(r.consumptionRange.min||0):0;
+    var max=r.consumptionRange?Number(r.consumptionRange.max||0):0;
+    return kwh>=min&&(max===0||kwh<=max);
+  });
+  var rule=matched.length?matched[matched.length-1]:g.rules[0];
+  if(rule&&Array.isArray(rule.discounts)&&rule.discounts.length){
+    return rule.discounts[rule.discounts.length-1];
+  }
+  return 0;
+}
+
+function updateDistUI(){
+  var g=getSelectedDistGroup();
+  var authRow=$("#distributorAuthRow");
+  if(g&&g.requiresDistributorPassword){
+    authRow.hidden=false;
+  }else{
+    authRow.hidden=true;
+    $("#distributorLogin").value="";
+    $("#distributorPassword").value="";
+    clearErr($("#distributorLogin"));
+    clearErr($("#distributorPassword"));
+  }
+  var minKwh=getMinConsumptionForSelection();
+  var hint=$("#consumptionHint");
+  if(g&&minKwh>1){
+    hint.textContent="Aparece na fatura como consumo do mês (mínimo "+minKwh+" kWh para esta distribuidora/ligação).";
+  }else{
+    hint.textContent="Aparece na fatura como consumo do mês.";
+  }
+}
+
+async function loadDistributors(uf,preselectCode){
+  if(!uf){setDistOptions("",null);return;}
+  if(currentDistGroups[uf]){setDistOptions(uf,preselectCode);return;}
+  distSel.innerHTML='<option value="">Carregando distribuidoras…</option>';
+  try{
+    var res=await fetch("/api/config?accountType=PF&state="+encodeURIComponent(uf));
+    var json=await res.json();
+    if(!res.ok||!json.ok){
+      distSel.innerHTML='<option value="">Não foi possível carregar distribuidoras</option>';
+      return;
+    }
+    var list=(json.data&&json.data[0]&&json.data[0].distributors)||[];
+    var groups={};
+    list.forEach(function(item){
+      var code=item.code;
+      if(!groups[code]){
+        groups[code]={
+          code:code,
+          label:item.label||code,
+          requiresDistributorPassword:Boolean(item.requiresDistributorPassword),
+          minConsumption:item.consumptionRange&&item.consumptionRange.min?Number(item.consumptionRange.min):1,
+          energyBoxMinimum:item.energyBoxMinimum||null,
+          rules:[]
+        };
+      }else{
+        var cMin=item.consumptionRange&&item.consumptionRange.min?Number(item.consumptionRange.min):1;
+        if(cMin<groups[code].minConsumption)groups[code].minConsumption=cMin;
+        if(item.requiresDistributorPassword)groups[code].requiresDistributorPassword=true;
+      }
+      groups[code].rules.push(item);
+    });
+    currentDistGroups[uf]=groups;
+    setDistOptions(uf,preselectCode);
+  }catch(e){
+    distSel.innerHTML='<option value="">Erro ao carregar distribuidoras</option>';
+  }
+}
+
+var lastCepLooked="";
+async function lookupCep(cepDigits){
+  if(cepDigits.length!==8||cepDigits===lastCepLooked)return;
+  lastCepLooked=cepDigits;
+  try{
+    var res=await fetch("/api/address?cep="+encodeURIComponent(cepDigits));
+    var json=await res.json();
+    if(!res.ok||!json.ok||!json.data)return;
+    var a=json.data;
+    if(a.address&&!$("#address").value)$("#address").value=a.address;
+    if(a.neighborhood&&!$("#neighborhood").value)$("#neighborhood").value=a.neighborhood;
+    if(a.city&&!$("#city").value)$("#city").value=a.city;
+    if(a.state&&UFS.indexOf(a.state)!==-1&&!ufSel.value){
+      ufSel.value=a.state;
+      await loadDistributors(a.state,null);
+    }
+  }catch(e){}
+}
 
 /* ---------- Máscaras ---------- */
 function mask(el,fn){el.addEventListener("input",function(){el.value=fn(el.value);clearErr(el);});}
-function digits(s){return s.replace(/\D/g,"");}
-mask($("#cep"),function(v){v=digits(v).slice(0,8);return v.length>5?v.slice(0,5)+"-"+v.slice(5):v;});
+function digits(s){return String(s||"").replace(/\D/g,"");}
+mask($("#cep"),function(v){
+  v=digits(v).slice(0,8);
+  if(v.length===8)lookupCep(v);
+  return v.length>5?v.slice(0,5)+"-"+v.slice(5):v;
+});
 mask($("#cpf"),function(v){v=digits(v).slice(0,11);
   if(v.length>9)return v.slice(0,3)+"."+v.slice(3,6)+"."+v.slice(6,9)+"-"+v.slice(9);
   if(v.length>6)return v.slice(0,3)+"."+v.slice(3,6)+"."+v.slice(6);
@@ -1111,13 +1304,19 @@ mask($("#phone"),function(v){v=digits(v).slice(0,11);
   if(v.length>2)return "("+v.slice(0,2)+") "+v.slice(2);
   if(v.length>0)return "("+v;
   return v;});
-["city","distributor","installation","name","email","consumption"].forEach(function(id){
+["address","number","complement","neighborhood","city","installation","name","email","consumption","distributorLogin","distributorPassword"].forEach(function(id){
   var el=document.getElementById(id);
-  el.addEventListener("input",function(){clearErr(el);});
+  if(el)el.addEventListener("input",function(){clearErr(el);});
 });
-ufSel.addEventListener("change",function(){clearErr(ufSel);});
+ufSel.addEventListener("change",function(){clearErr(ufSel);loadDistributors(ufSel.value,null);});
+distSel.addEventListener("change",function(){clearErr(distSel);updateDistUI();});
+boxSel.addEventListener("change",function(){clearErr(boxSel);updateDistUI();});
 $("#birth").addEventListener("change",function(){clearErr(this);});
 $("#accept").addEventListener("change",function(){clearErr(this);});
+$("#whatsappCode").addEventListener("input",function(){
+  this.value=digits(this.value).slice(0,6);
+  $("#verifyErr").textContent="";
+});
 
 /* ---------- Erros amigáveis + shake discreto ---------- */
 function fieldOf(el){return el.closest(".field");}
@@ -1135,32 +1334,182 @@ function clearErr(el){
   var e=f.querySelector(".err");if(e)e.textContent="";
 }
 
-/* ---------- Arquivos ---------- */
-var ACCEPTED=["pdf","jpg","jpeg","png"];
-function checkFile(input,okEl){
+/* ---------- Arquivos, Compressão JPEG e Upload (/api/lead/init + /api/lead/upload) ---------- */
+var idsolcontratovalidacao=null;
+var uploadedState={energyBill:false,personalDocFront:false,personalDocBack:false};
+var uploadInFlight=0;
+
+function syncUploadButtons(){
+  var busy=uploadInFlight>0;
+  $("#btnNext").disabled=busy;
+  $("#btnSubmit").disabled=busy;
+}
+
+async function ensureValidationSession(){
+  if(idsolcontratovalidacao)return idsolcontratovalidacao;
+  var res=await fetch("/api/lead/init",{method:"POST"});
+  var json=await res.json();
+  if(!res.ok||!json.ok||!json.idsolcontratovalidacao){
+    throw new Error(json.error||"Não foi possível iniciar o envio agora. Tente novamente.");
+  }
+  idsolcontratovalidacao=json.idsolcontratovalidacao;
+  return idsolcontratovalidacao;
+}
+
+function compressImageToJpeg(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var maxDim=1600;
+      var w=img.naturalWidth||img.width;
+      var h=img.naturalHeight||img.height;
+      if(w>maxDim||h>maxDim){
+        if(w>=h){h=Math.round((h*maxDim)/w);w=maxDim;}
+        else{w=Math.round((w*maxDim)/h);h=maxDim;}
+      }
+      var canvas=document.createElement("canvas");
+      canvas.width=w;canvas.height=h;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#FFFFFF";
+      ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      canvas.toBlob(function(blob){
+        if(!blob){reject(new Error("COMPRESS_FAILED"));return;}
+        var base=file.name.replace(/\.[^.]+$/,"");
+        resolve(new File([blob],base+".jpg",{type:"image/jpeg"}));
+      },"image/jpeg",0.82);
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("IMAGE_DECODE_FAILED"));
+    };
+    img.src=url;
+  });
+}
+
+async function prepareFileForUpload(input){
   var f=input.files&&input.files[0];
-  okEl.classList.remove("show");okEl.innerHTML="";
   if(!f)return null;
   var ext=(f.name.split(".").pop()||"").toLowerCase();
-  if(ACCEPTED.indexOf(ext)===-1){
-    setErr(input,"Este formato ("+ext.toUpperCase()+") não é aceito. Envie em PDF, JPG ou PNG — se a foto do iPhone estiver em HEIC, envie o PDF da distribuidora ou uma captura de tela.");
-    input.value="";
-    return false;
+  var isPdf=f.type==="application/pdf"||ext==="pdf";
+  var isImage=f.type.indexOf("image/")===0||["jpg","jpeg","png","heic","webp"].indexOf(ext)!==-1;
+
+  if(!isPdf&&!isImage){
+    throw new Error("Este formato ("+ext.toUpperCase()+") não é aceito. Envie em PDF, JPG ou PNG.");
   }
-  if(f.size>15*1024*1024){
-    setErr(input,"Arquivo muito grande. Envie uma foto ou PDF de até 15 MB.");
-    input.value="";
-    return false;
+  if(f.size>20*1024*1024){
+    throw new Error("Arquivo muito grande. O limite máximo é de 20 MB.");
   }
-  clearErr(input);
-  var safeName=String(f.name).replace(/[<>&"]/g,"");
-  okEl.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Arquivo selecionado: '+safeName+"</span>";
-  okEl.classList.add("show");
-  return true;
+  if(isPdf){
+    if(f.size>4*1024*1024){
+      throw new Error("Este PDF tem mais de 4 MB. Envie uma foto da conta ou um PDF menor (até 4 MB).");
+    }
+    return f;
+  }
+  try{
+    var compressed=await compressImageToJpeg(f);
+    if(compressed.size>4*1024*1024){
+      throw new Error("A imagem ficou muito grande mesmo após otimização. Tente tirar outra foto mais próxima.");
+    }
+    return compressed;
+  }catch(err){
+    if(ext==="heic"||ext==="webp"||err.message==="IMAGE_DECODE_FAILED"){
+      throw new Error("Não foi possível converter esta foto ("+ext.toUpperCase()+"). Envie o PDF da distribuidora ou uma captura de tela em JPG/PNG.");
+    }
+    throw err;
+  }
 }
-[["billFile","billFileOk"],["docFront","docFrontOk"],["docBack","docBackOk"]].forEach(function(pair){
-  var input=document.getElementById(pair[0]),ok=document.getElementById(pair[1]);
-  input.addEventListener("change",function(){checkFile(input,ok);});
+
+async function applyExtractedBill(b){
+  if(!b)return;
+  if(b.cep&&!$("#cep").value){
+    var d=digits(b.cep);
+    if(d.length===8)$("#cep").value=d.slice(0,5)+"-"+d.slice(5);
+  }
+  if(b.address&&!$("#address").value)$("#address").value=b.address;
+  if(b.number&&!$("#number").value)$("#number").value=String(b.number);
+  if(b.complement&&!$("#complement").value)$("#complement").value=b.complement;
+  if(b.neighborhood&&!$("#neighborhood").value)$("#neighborhood").value=b.neighborhood;
+  if(b.city&&!$("#city").value)$("#city").value=b.city;
+  if(b.installationNumber&&!$("#installation").value)$("#installation").value=String(b.installationNumber);
+  if(b.averageConsumption&&!$("#consumption").value)$("#consumption").value=String(Math.round(Number(b.averageConsumption)));
+  if(b.holderName&&!$("#name").value)$("#name").value=b.holderName;
+  if(b.state&&UFS.indexOf(b.state)!==-1){
+    ufSel.value=b.state;
+    await loadDistributors(b.state,b.powerCompany||null);
+  }
+}
+
+function applyExtractedDoc(doc){
+  if(!doc)return;
+  if(doc.name&&!$("#name").value)$("#name").value=doc.name;
+  if(doc.cpf&&!$("#cpf").value){
+    var d=digits(doc.cpf).slice(0,11);
+    if(d.length===11)$("#cpf").value=d.slice(0,3)+"."+d.slice(3,6)+"."+d.slice(6,9)+"-"+d.slice(9);
+  }
+  if(doc.birthDate&&!$("#birth").value&&/^\d{4}-\d{2}-\d{2}$/.test(doc.birthDate)){
+    $("#birth").value=doc.birthDate;
+  }
+}
+
+async function handleFileSelect(inputId,okId,statusId,fileType){
+  var input=document.getElementById(inputId);
+  var okEl=document.getElementById(okId);
+  var statusEl=document.getElementById(statusId);
+  okEl.classList.remove("show");okEl.innerHTML="";
+  uploadedState[fileType]=false;
+  clearErr(input);
+  var rawFile=input.files&&input.files[0];
+  if(!rawFile)return false;
+
+  uploadInFlight+=1;
+  syncUploadButtons();
+  statusEl.classList.add("show");
+  try{
+    var readyFile=await prepareFileForUpload(input);
+    var sessionId=await ensureValidationSession();
+    var fd=new FormData();
+    fd.append("file",readyFile,readyFile.name);
+    fd.append("fileType",fileType);
+    fd.append("idsolcontratovalidacao",String(sessionId));
+
+    var res=await fetch("/api/lead/upload",{method:"POST",body:fd});
+    var json=await res.json();
+    if(!res.ok||!json.ok){
+      throw new Error(json.error||"Não foi possível enviar o arquivo. Tente novamente.");
+    }
+
+    uploadedState[fileType]=true;
+    var safeName=String(rawFile.name).replace(/[<>&"]/g,"");
+    okEl.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Arquivo enviado: '+safeName+"</span>";
+    okEl.classList.add("show");
+
+    if(fileType==="energyBill"&&json.extracted){
+      await applyExtractedBill(json.extracted);
+    }else if(fileType==="personalDocFront"&&json.extracted){
+      applyExtractedDoc(json.extracted);
+    }
+    return true;
+  }catch(err){
+    uploadedState[fileType]=false;
+    input.value="";
+    setErr(input,err&&err.message&&err.message!=="Failed to fetch"?err.message:"Falha ao enviar o arquivo. Confira sua conexão e tente novamente.");
+    return false;
+  }finally{
+    statusEl.classList.remove("show");
+    uploadInFlight=Math.max(0,uploadInFlight-1);
+    syncUploadButtons();
+  }
+}
+
+[["billFile","billFileOk","billUploadStatus","energyBill"],
+ ["docFront","docFrontOk","docFrontStatus","personalDocFront"],
+ ["docBack","docBackOk","docBackStatus","personalDocBack"]].forEach(function(t){
+  document.getElementById(t[0]).addEventListener("change",function(){
+    handleFileSelect(t[0],t[1],t[2],t[3]);
+  });
 });
 
 /* Fatura: sim/não */
@@ -1191,29 +1540,50 @@ function req(id,msg,test){
 }
 var validators={
   1:function(){
+    if(uploadInFlight>0){
+      setErr($("#billFile"),"Aguarde o envio da fatura concluir.");
+      return false;
+    }
     if(!hasBill())return true;
     var input=$("#billFile");
-    if(!input.files||!input.files.length){
+    if(!uploadedState.energyBill){
       setErr(input,"Envie sua fatura em PDF, JPG ou PNG para continuar — ou escolha “Ainda não tenho” acima.");
       return false;
     }
-    return checkFile(input,$("#billFileOk"))===true;
+    clearErr(input);
+    return true;
   },
   2:function(){
     var ok=true;
     ok=req("cep","Informe o CEP com 8 números, como está na fatura.",function(v){return digits(v).length===8;})&&ok;
-    ok=req("city","Informe a cidade da unidade consumidora.")&&ok;
     ok=req("uf","Selecione o estado (UF).")&&ok;
-    ok=req("distributor","Informe a distribuidora que emite sua fatura.")&&ok;
+    ok=req("address","Informe o endereço da unidade consumidora.")&&ok;
+    ok=req("number","Informe o número do endereço.")&&ok;
+    ok=req("neighborhood","Informe o bairro.")&&ok;
+    ok=req("city","Informe a cidade da unidade consumidora.")&&ok;
+    ok=req("distributor","Selecione a distribuidora que emite sua fatura.")&&ok;
+    ok=req("energyBoxType","Selecione o tipo de caixa de energia.")&&ok;
     ok=req("consumption","Informe o consumo médio em kWh, como aparece na fatura.",function(v){return parseFloat(v)>0;})&&ok;
     ok=req("installation","Informe o número da instalação / unidade consumidora da fatura.",function(v){return digits(v).length>=4;})&&ok;
+
+    var minKwh=getMinConsumptionForSelection();
+    var kwhVal=parseFloat($("#consumption").value)||0;
+    if(ok&&kwhVal<minKwh){
+      setErr($("#consumption"),"Para esta distribuidora e tipo de ligação, o consumo mínimo é de "+minKwh+" kWh/mês.");
+      ok=false;
+    }
+    var g=getSelectedDistGroup();
+    if(g&&g.requiresDistributorPassword){
+      ok=req("distributorLogin","Informe o login do portal da distribuidora.")&&ok;
+      ok=req("distributorPassword","Informe a senha do portal da distribuidora.")&&ok;
+    }
     return ok;
   },
   3:function(){
     var ok=true;
-    ok=req("name","Informe o nome completo do titular, igual ao documento.",function(v){return v.trim().split(/\s+/).length>=2;})&&ok;
+    ok=req("name","Informe o nome completo do titular, igual ao documento.",function(v){return v.trim().length>=5&&v.trim().split(/\s+/).length>=2;})&&ok;
     ok=req("cpf","Confira o CPF: ele precisa ter 11 números válidos.",validCPF)&&ok;
-    ok=req("birth","Informe a data de nascimento do titular.",function(v){
+    ok=req("birth","Informe a data de nascimento do titular (18 anos ou mais).",function(v){
       if(!v)return false;
       var d=new Date(v+"T00:00:00"),now=new Date();
       var age=now.getFullYear()-d.getFullYear()-((now<new Date(now.getFullYear(),d.getMonth(),d.getDate()))?1:0);
@@ -1224,32 +1594,72 @@ var validators={
     return ok;
   },
   4:function(){
-    var ok=true;
-    [["docFront","docFrontOk","Envie a frente do documento em PDF, JPG ou PNG."],
-     ["docBack","docBackOk","Envie o verso do documento em PDF, JPG ou PNG."]].forEach(function(t){
-      var input=document.getElementById(t[0]);
-      if(!input.files||!input.files.length){setErr(input,t[2]);ok=false;}
-      else if(checkFile(input,document.getElementById(t[1]))!==true)ok=false;
-    });
-    return ok;
+    if(uploadInFlight>0){
+      setErr($("#docFront"),"Aguarde o envio do documento concluir.");
+      return false;
+    }
+    if(!uploadedState.personalDocFront){
+      setErr($("#docFront"),"Envie a frente do documento em PDF, JPG ou PNG.");
+      return false;
+    }
+    clearErr($("#docFront"));
+    return true;
   },
   5:function(){
     var a=$("#accept");
-    if(!a.checked){setErr(a,"Para concluir, confirme que leu o resumo e concorda em seguir para os termos oficiais.");return false;}
+    if(!a.checked){setErr(a,"Para concluir, confirme que leu os termos e concorda em seguir.");return false;}
     clearErr(a);return true;
   }
 };
 
+/* ---------- Termos dinâmicos (/api/terms) ---------- */
+async function loadTerms(){
+  var box=$("#termsBox");
+  var uf=val("uf"),comp=val("distributor"),kwh=val("consumption");
+  if(!uf||!comp||!(parseFloat(kwh)>0))return;
+  box.innerHTML="<p>Carregando os termos aplicáveis à sua distribuidora…</p>";
+  try{
+    var params=new URLSearchParams({
+      accountType:"PF",
+      state:uf,
+      powerCompany:comp,
+      averageConsumption:kwh,
+      discount:String(getApplicableDiscount()||0),
+      name:val("name")
+    });
+    var res=await fetch("/api/terms?"+params.toString());
+    var json=await res.json();
+    if(res.ok&&json.ok&&json.data){
+      if(json.data.html){
+        box.innerHTML=json.data.html;
+        return;
+      }
+      if(Array.isArray(json.data.sections)&&json.data.sections.length){
+        box.innerHTML=json.data.sections.map(function(sec){
+          var h=sec.title?"<p><strong>"+String(sec.title).replace(/[<>&"]/g,"")+"</strong></p>":"";
+          var b=(sec.blocks||[]).map(function(bl){return bl.html||("<p>"+String(bl.text||"").replace(/[<>&"]/g,"")+"</p>");}).join("");
+          return h+b;
+        }).join("");
+        return;
+      }
+    }
+  }catch(e){}
+  box.innerHTML="<p>Não foi possível carregar o texto detalhado agora, mas ao concluir o cadastro seus dados seguem para análise oficial da iGreen/Conexão Green.</p>";
+}
+
 /* ---------- Revisão ---------- */
-function val(id){return document.getElementById(id).value.trim();}
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
 function fileName(id){var i=document.getElementById(id);return i.files&&i.files[0]?i.files[0].name:"Não enviado";}
 function maskCPF(v){var d=digits(v);return d.length===11?"***."+d.slice(3,6)+"."+d.slice(6,9)+"-**":v;}
 function buildReview(){
+  var distText=distSel.options[distSel.selectedIndex]?distSel.options[distSel.selectedIndex].textContent:val("distributor");
   var rows=[
-    ["Fatura de energia",hasBill()?fileName("billFile"):"Ainda não enviada"],
-    ["Cidade / UF",val("city")+" / "+val("uf")],
+    ["Fatura de energia",uploadedState.energyBill?fileName("billFile"):"Ainda não enviada"],
+    ["Endereço",val("address")+", "+val("number")+(val("complement")?" — "+val("complement"):"")],
+    ["Bairro / Cidade / UF",val("neighborhood")+" — "+val("city")+" / "+val("uf")],
     ["CEP",val("cep")],
-    ["Distribuidora",val("distributor")],
+    ["Distribuidora",distText],
+    ["Tipo de ligação",val("energyBoxType")],
     ["Consumo médio",val("consumption")+" kWh/mês"],
     ["Nº da instalação",val("installation")],
     ["Titular",val("name")],
@@ -1257,7 +1667,7 @@ function buildReview(){
     ["Celular (WhatsApp)",val("phone")],
     ["E-mail",val("email")],
     ["Documento (frente)",fileName("docFront")],
-    ["Documento (verso)",fileName("docBack")],
+    ["Documento (verso)",uploadedState.personalDocBack?fileName("docBack"):"Não enviado (opcional)"],
     ["Licenciado responsável","Magdiel Unglaub (153075)"]
   ];
   $("#reviewList").innerHTML=rows.map(function(r){
@@ -1265,9 +1675,10 @@ function buildReview(){
   }).join("");
 }
 
-/* ---------- Navegação entre etapas ---------- */
+/* ---------- Navegação entre etapas & Envio (/api/lead + /api/lead/verify-code) ---------- */
 var TITLES=["Sua fatura","Endereço e consumo","Dados do titular","Documento pessoal","Termos e conferência"];
 var step=1;
+var createdCustomerId=null;
 function showStep(n,dir){
   var prev=step;
   step=n;
@@ -1283,7 +1694,7 @@ function showStep(n,dir){
   $("#btnBack").hidden=n===1;
   $("#btnNext").hidden=n===5;
   $("#btnSubmit").hidden=n!==5;
-  if(n===5)buildReview();
+  if(n===5){buildReview();loadTerms();}
   if(activeFs&&dir&&!REDUCED&&HAS_GSAP){
     gsap.fromTo(activeFs,{x:dir>0?28:-28,opacity:0},{x:0,opacity:1,duration:0.35,ease:"power3.out",clearProps:"transform,opacity"});
   }
@@ -1302,25 +1713,155 @@ $("#btnNext").addEventListener("click",function(){
 });
 $("#btnBack").addEventListener("click",function(){
   $("#finalMsg").classList.remove("show");
+  $("#submitErrMsg").classList.remove("show");
   showStep(step-1,-1);
 });
-$("#leadForm").addEventListener("submit",function(ev){
+
+function showSubmitError(msg){
+  $("#submitErrText").textContent=msg;
+  $("#submitErrMsg").classList.add("show");
+}
+
+$("#leadForm").addEventListener("submit",async function(ev){
   ev.preventDefault();
+  $("#submitErrMsg").classList.remove("show");
   if(!validators[5]()){firstInvalid();return;}
+  if(!uploadedState.energyBill){
+    showSubmitError("Para concluir o cadastro, envie a foto ou PDF da sua fatura de energia na Etapa 1.");
+    return;
+  }
   var btn=$("#btnSubmit");
-  btn.textContent="Conferindo dados…";
+  btn.textContent="Enviando cadastro…";
   btn.disabled=true;
-  setTimeout(function(){
-    buildReview();
-    var msg=$("#finalMsg");
-    msg.classList.add("show");
-    if(!REDUCED&&HAS_GSAP){
-      gsap.fromTo(msg,{y:12,opacity:0},{y:0,opacity:1,duration:0.35,ease:"power3.out",clearProps:"transform,opacity"});
+  $("#btnBack").disabled=true;
+  try{
+    var sessionId=await ensureValidationSession();
+    var payload={
+      idsolcontratovalidacao:sessionId,
+      attribution:adParams,
+      data:{
+        installationNumber:val("installation"),
+        cpf:val("cpf"),
+        name:val("name"),
+        birthDate:val("birth"),
+        phone:val("phone"),
+        email:val("email"),
+        powerCompany:val("distributor"),
+        averageConsumption:Number(val("consumption")),
+        energyBoxType:val("energyBoxType"),
+        state:val("uf"),
+        cep:val("cep"),
+        address:val("address"),
+        number:val("number"),
+        complement:val("complement"),
+        neighborhood:val("neighborhood"),
+        city:val("city"),
+        discount:getApplicableDiscount(),
+        distributorLogin:val("distributorLogin")||undefined,
+        distributorPassword:val("distributorPassword")||undefined
+      }
+    };
+    var res=await fetch("/api/lead",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    var json=await res.json();
+    if(!res.ok||!json.ok){
+      showSubmitError(json.error||"Não foi possível concluir seu cadastro agora. Tente novamente.");
+      return;
     }
-    btn.textContent="Concluir e conferir envio";
+    createdCustomerId=json.customerId;
+    btn.hidden=true;
+    $("#btnBack").hidden=true;
+
+    if(json.nextStep==="verify_code"){
+      $("#verifyBox").classList.add("show");
+      if(json.devCode){
+        $("#devCodeHint").hidden=false;
+        $("#devCodeHint").textContent="Ambiente de teste (DEV) — código gerado: "+json.devCode;
+      }
+      $("#verifyBox").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+      return;
+    }
+    $("#finalMsgTitle").textContent="Cadastro recebido!";
+    $("#finalMsgBody").textContent=json.message||"Seus dados foram enviados para análise.";
+    $("#finalMsg").classList.add("show");
+    $("#finalMsg").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+  }catch(err){
+    showSubmitError("Não foi possível concluir a comunicação agora. Tente novamente em instantes.");
+  }finally{
+    btn.textContent="Concluir cadastro";
     btn.disabled=false;
-    msg.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
-  },220);
+    $("#btnBack").disabled=false;
+  }
+});
+
+$("#btnVerifyCode").addEventListener("click",async function(){
+  var code=digits($("#whatsappCode").value);
+  var errEl=$("#verifyErr");
+  errEl.textContent="";
+  if(code.length!==6){
+    errEl.textContent="Digite o código completo de 6 dígitos.";
+    $("#whatsappCode").focus();
+    return;
+  }
+  var btn=$("#btnVerifyCode");
+  btn.textContent="Validando…";
+  btn.disabled=true;
+  try{
+    var res=await fetch("/api/lead/verify-code",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({customerId:createdCustomerId,code:code})
+    });
+    var json=await res.json();
+    if(!res.ok||!json.ok){
+      errEl.textContent=json.error||"Não foi possível validar o código. Tente novamente.";
+      return;
+    }
+    $("#verifyBox").classList.remove("show");
+    $("#finalMsgTitle").textContent="Cadastro concluído!";
+    $("#finalMsgBody").innerHTML=String(json.message||"Seu cadastro foi confirmado.").replace(/[<>&"]/g,"")+(json.signatureUrl?' <a href="'+String(json.signatureUrl).replace(/"/g,"")+'" target="_blank" rel="noopener noreferrer">Acessar assinatura do contrato</a>':"");
+    $("#finalMsg").classList.add("show");
+    $("#finalMsg").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+  }catch(e){
+    errEl.textContent="Falha de comunicação ao validar o código. Tente novamente.";
+  }finally{
+    btn.textContent="Confirmar código";
+    btn.disabled=false;
+  }
+});
+
+$("#btnResendCode").addEventListener("click",async function(){
+  if(!createdCustomerId)return;
+  var btn=$("#btnResendCode");
+  var errEl=$("#verifyErr");
+  errEl.textContent="";
+  btn.disabled=true;
+  btn.textContent="Reenviando…";
+  try{
+    var res=await fetch("/api/lead/verify-code",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({customerId:createdCustomerId,action:"resend"})
+    });
+    var json=await res.json();
+    if(!res.ok||!json.ok){
+      errEl.textContent=json.error||"Não foi possível reenviar agora. Aguarde alguns segundos.";
+      return;
+    }
+    $("#verifyLeadText").textContent=json.message||"Enviamos um novo código para o seu WhatsApp.";
+    if(json.devCode){
+      $("#devCodeHint").hidden=false;
+      $("#devCodeHint").textContent="Ambiente de teste (DEV) — código gerado: "+json.devCode;
+    }
+  }catch(e){
+    errEl.textContent="Não foi possível reenviar agora. Tente novamente.";
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Reenviar código";
+  }
 });
 showStep(1,0);
 
