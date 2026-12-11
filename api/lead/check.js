@@ -1,4 +1,5 @@
 const { igreenFetch, sendJson } = require("../_lib/igreen");
+const { checkRegistryKeys } = require("../_lib/registry");
 
 function digits(v) {
   return String(v || "").replace(/\D/g, "");
@@ -64,33 +65,73 @@ module.exports = async function handler(req, res) {
   const accountType = String(body?.accountType || "PF").toUpperCase() === "PJ" ? "PJ" : "PF";
   const docDigits = digits(body?.document);
   const email = String(body?.email || "").trim();
+  const installationNumber = String(body?.installationNumber || "").trim();
+  const powerCompany = String(body?.powerCompany || "").trim();
+  const state = String(body?.state || "").trim().toUpperCase();
 
-  if (accountType === "PF" && !validCPF(docDigits)) {
-    return sendJson(res, 400, { ok: false, error: "Confira o CPF informado." });
+  if (docDigits) {
+    if (accountType === "PF" && !validCPF(docDigits)) {
+      return sendJson(res, 400, { ok: false, error: "Confira o CPF informado." });
+    }
+    if (accountType === "PJ" && !validCNPJ(docDigits)) {
+      return sendJson(res, 400, { ok: false, error: "Confira o CNPJ informado." });
+    }
   }
-  if (accountType === "PJ" && !validCNPJ(docDigits)) {
-    return sendJson(res, 400, { ok: false, error: "Confira o CNPJ informado." });
-  }
 
-  const checkConsultant = await igreenFetch(
-    `/customers/check-consultant?document=${encodeURIComponent(docDigits)}`,
-    { method: "GET", timeoutMs: 15000, retries: 1 }
-  );
-
-  if (checkConsultant.ok && checkConsultant.payload?.data?.exists === true) {
-    return sendJson(res, 200, {
-      ok: true,
-      blocked: true,
-      reason: "other_consultant",
-      message:
-        accountType === "PJ"
-          ? "Esse CNPJ já está vinculado a outro licenciado. Não é possível criar um novo cadastro por aqui."
-          : "Esse CPF já está vinculado a outro licenciado. Não é possível criar um novo cadastro por aqui.",
+  // 1. Consulta primeiro o registro próprio (hashes SHA-256 no Vercel Blob privado)
+  try {
+    const reg = await checkRegistryKeys({
+      documentDigits: docDigits || "",
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : "",
+      installationNumber,
+      powerCompany,
+      state,
     });
+
+    if (reg.exists) {
+      let message = "Você já tem um cadastro em andamento com este documento. Se precisar de ajuda, fale com a gente.";
+      if (reg.matched === "doc") {
+        message =
+          accountType === "PJ"
+            ? "Você já tem um cadastro em andamento com este CNPJ. Se precisar de ajuda, fale com a gente."
+            : "Você já tem um cadastro em andamento com este CPF. Se precisar de ajuda, fale com a gente.";
+      } else if (reg.matched === "email") {
+        message = "Você já tem um cadastro em andamento com este e-mail. Se precisar de ajuda, fale com a gente.";
+      } else if (reg.matched === "installation") {
+        message = "Você já tem um cadastro em andamento com esta unidade consumidora. Se precisar de ajuda, fale com a gente.";
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        blocked: true,
+        message,
+      });
+    }
+  } catch (err) {
+    console.warn("[registry] check error:", err?.message || "unknown");
   }
 
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    const checkDocForEmail = accountType === "PJ" && validCPF(body?.responsibleCpf) ? digits(body.responsibleCpf) : docDigits;
+  // 2. Segue checagem na API da iGreen (sem expor origem do bloqueio)
+  if (docDigits) {
+    const checkConsultant = await igreenFetch(
+      `/customers/check-consultant?document=${encodeURIComponent(docDigits)}`,
+      { method: "GET", timeoutMs: 15000, retries: 1 }
+    );
+
+    if (checkConsultant.ok && checkConsultant.payload?.data?.exists === true) {
+      return sendJson(res, 200, {
+        ok: true,
+        blocked: true,
+        message:
+          accountType === "PJ"
+            ? "Esse CNPJ já possui um cadastro vinculado. Se precisar de ajuda, fale com a gente."
+            : "Esse CPF já possui um cadastro vinculado. Se precisar de ajuda, fale com a gente.",
+      });
+    }
+  }
+
+  if (docDigits && email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    const checkDocForEmail =
+      accountType === "PJ" && validCPF(body?.responsibleCpf) ? digits(body.responsibleCpf) : docDigits;
     const checkCustomer = await igreenFetch(
       `/customer/check?document=${encodeURIComponent(checkDocForEmail)}&email=${encodeURIComponent(email)}`,
       { method: "GET", timeoutMs: 15000, retries: 1 }
@@ -99,7 +140,6 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, {
         ok: true,
         blocked: true,
-        reason: "email_in_use",
         message: "Esse e-mail já está em uso em outro cadastro. Informe outro e-mail para continuar.",
       });
     }

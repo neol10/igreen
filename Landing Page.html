@@ -1428,8 +1428,10 @@ mask($("#phone"),function(v){v=digits(v).slice(0,11);
 
 var docCheckBlocked=false;
 var emailCheckBlocked=false;
+var instCheckBlocked=false;
 var lastCheckedDoc="";
 var lastCheckedEmail="";
+var lastCheckedInst="";
 
 function getPendingLead(){
   try{
@@ -1459,14 +1461,20 @@ async function runDocCheck(docDigits){
       body:JSON.stringify({accountType:type,document:docDigits})
     });
     var json=await res.json();
+    var pending=getPendingLead();
+    var hasLocalPending=Boolean(pending&&pending.customerId&&pending.docHash===docDigits.slice(-4));
     if(res.ok&&json.ok&&json.blocked){
       docCheckBlocked=true;
-      $("#docBlockedText").textContent=json.message||"Já existe um cadastro vinculado a este documento.";
+      if(hasLocalPending){
+        $("#docBlockedText").textContent="Você já iniciou um cadastro neste aparelho que aguarda a confirmação do código do WhatsApp.";
+        $("#btnResumePending").hidden=false;
+      }else{
+        $("#docBlockedText").textContent=json.message||"Você já tem um cadastro em andamento com este documento. Se precisar de ajuda, fale com a gente.";
+      }
       $("#docBlockedNotice").hidden=false;
       return;
     }
-    var pending=getPendingLead();
-    if(pending&&pending.customerId&&pending.docHash===docDigits.slice(-4)){
+    if(hasLocalPending){
       $("#docBlockedText").textContent="Você iniciou um cadastro neste aparelho que aguarda a confirmação do código do WhatsApp.";
       $("#docBlockedNotice").hidden=false;
       $("#btnResumePending").hidden=false;
@@ -1496,6 +1504,29 @@ async function runEmailCheck(){
     if(res.ok&&json.ok&&json.blocked){
       emailCheckBlocked=true;
       setErr($("#email"),json.message||"Esse e-mail já está em uso em outro cadastro.");
+    }
+  }catch(e){}
+}
+
+async function runInstallationCheck(){
+  var instDigits=digits(val("installation"));
+  var comp=val("distributor");
+  var uf=val("uf");
+  if(instDigits.length<4||!comp||!uf)return;
+  var key=instDigits+"|"+comp+"|"+uf;
+  if(key===lastCheckedInst)return;
+  lastCheckedInst=key;
+  instCheckBlocked=false;
+  try{
+    var res=await fetch("/api/lead/check",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({installationNumber:instDigits,powerCompany:comp,state:uf})
+    });
+    var json=await res.json();
+    if(res.ok&&json.ok&&json.blocked){
+      instCheckBlocked=true;
+      setErr($("#installation"),json.message||"Você já tem um cadastro em andamento com esta unidade consumidora.");
     }
   }catch(e){}
 }
@@ -1542,7 +1573,12 @@ $("#btnResumePending").addEventListener("click",function(){
   $("#verifyBox").scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
 });
 
-["address","number","complement","neighborhood","city","installation","name","companyName","companyFantasyName","distributorLogin","distributorPassword"].forEach(function(id){
+$("#installation").addEventListener("blur",runInstallationCheck);
+$("#installation").addEventListener("input",function(){
+  instCheckBlocked=false;
+  clearErr(this);
+});
+["address","number","complement","neighborhood","city","name","companyName","companyFantasyName","distributorLogin","distributorPassword"].forEach(function(id){
   var el=document.getElementById(id);
   if(el)el.addEventListener("input",function(){clearErr(el);});
 });
@@ -1856,6 +1892,10 @@ var validators={
 
     if(distSel.value&&parseFloat($("#consumption").value)>0){
       if(!validateConsumptionEligibility(true))ok=false;
+    }
+    if(instCheckBlocked){
+      setErr($("#installation"),"Você já tem um cadastro em andamento com esta unidade consumidora.");
+      ok=false;
     }
     var g=getSelectedDistGroup();
     var rule=getRuleForConsumption(g,parseFloat($("#consumption").value)||0)||getLowestMinRule(g);

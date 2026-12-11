@@ -1,4 +1,5 @@
 const { igreenFetch, isDevEnv, sendJson } = require("./_lib/igreen");
+const { checkRegistryKeys, writeRegistryKeys } = require("./_lib/registry");
 
 function digits(v) {
   return String(v || "").replace(/\D/g, "");
@@ -131,8 +132,26 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { ok: false, error: "Selecione o tipo de caixa de energia." });
   }
 
-  // 1. Checagens prévias: cliente existente e vínculo com outro consultor (trava no servidor)
+  // 1. Checagens prévias: registro próprio + cliente existente + vínculo com outro consultor (trava no servidor)
   const primaryDoc = accountType === "PJ" ? cnpjDigits : cpfDigits;
+  try {
+    const reg = await checkRegistryKeys({
+      documentDigits: primaryDoc,
+      email,
+      installationNumber,
+      powerCompany,
+      state,
+    });
+    if (reg.exists) {
+      return sendJson(res, 409, {
+        ok: false,
+        error: "Você já tem um cadastro em andamento com estes dados. Se precisar de ajuda, fale com a gente.",
+      });
+    }
+  } catch (err) {
+    console.warn("[registry] pre-check error:", err?.message || "unknown");
+  }
+
   const checkConsultant = await igreenFetch(
     `/customers/check-consultant?document=${encodeURIComponent(primaryDoc)}`,
     { method: "GET", timeoutMs: 15000, retries: 1 }
@@ -209,6 +228,22 @@ module.exports = async function handler(req, res) {
   }
 
   const { customerId, status, verificationRequired } = connRes.payload.data;
+
+  // 2.1 Grava hashes SHA-256 no Vercel Blob privado após criação confirmada
+  try {
+    await writeRegistryKeys({
+      documentDigits: primaryDoc,
+      email,
+      installationNumber,
+      powerCompany,
+      state,
+      customerId,
+      accountType,
+      status: status || "CREATED",
+    });
+  } catch (err) {
+    console.warn("[registry] write error:", { customerId, msg: err?.message || "unknown" });
+  }
 
   // 3. Registrar aceite dos termos (com 1 retry seguro; se falhar, não reenvia POST /connection)
   let termsAccepted = false;
