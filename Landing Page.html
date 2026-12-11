@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Desconto de pelo menos 10% na conta de luz, sem placas, sem obra e sem investimento inicial. Entenda em vídeos curtos e comece seu cadastro.">
+<link rel="icon" href="data:,">
+<title>Conta de luz com desconto — Conexão Green</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5EE;
+  --surface:#FFFFFF;
+  --surface-alt:#EFECE1;
+  --ink:#062E1B;
+  --muted:#445E50;
+  --green:#0B7A43;
+  --green-dark:#075C31;
+  --green-deep:#042114;
+  --lime:#B8E62E;
+  --lime-ink:#142E00;
+  --lime-soft:#EDF7D0;
+  --line:#DCD8C8;
+  --warn-bg:#FFF6DC;
+  --warn-ink:#614900;
+  --error:#B3261E;
+  --error-bg:#FDECEA;
+  --ok-bg:#E5F4EB;
+  --shadow-elev:0 20px 50px rgba(4,33,20,.14), 0 2px 8px rgba(4,33,20,.06);
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --font-display:"Sora",system-ui,-apple-system,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#05140C;
+    --surface:#0A2115;
+    --surface-alt:#0F2B1C;
+    --ink:#F2F0E8;
+    --muted:#A3BAAC;
+    --green:#199958;
+    --green-dark:#127A45;
+    --green-deep:#030D08;
+    --lime:#C4F04A;
+    --lime-ink:#0D2100;
+    --lime-soft:#1D3310;
+    --line:#1B3B2A;
+    --warn-bg:#2E250A;
+    --warn-ink:#FFE08A;
+    --error:#FFB4AB;
+    --error-bg:#3D1714;
+    --ok-bg:#10301E;
+    --shadow-elev:0 24px 60px rgba(0,0,0,.45);
+  }
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:auto;overflow-x:clip}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:clip;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+img,svg{display:block;max-width:100%}
+a{color:var(--green-dark)}
+@media (prefers-color-scheme:dark){a{color:var(--lime)}}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1140px,100% - 32px);margin-inline:auto}
+button,input,select,summary{min-height:48px;font:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* Tipografia & Rótulos de seção */
+h1,h2,h3,legend,.font-display{font-family:var(--font-display);letter-spacing:-0.02em}
+.sec-label{
+  display:flex;align-items:center;gap:14px;
+  font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green-dark);margin:0 0 14px;
+}
+@media (prefers-color-scheme:dark){.sec-label{color:var(--lime)}}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--line);max-width:220px}
+.sec-label.on-dark{color:var(--lime)}
+.sec-label.on-dark::after{background:rgba(255,255,255,.18)}
+
+/* Botões (raio moderado 12-14px, sem pílula universal) */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:54px;padding:14px 24px;border-radius:12px;border:0;
+  background:var(--green);color:#fff;font-family:var(--font-display);
+  font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;text-align:center;
+  transition:background 180ms var(--ease-out),transform 140ms var(--ease-out),box-shadow 200ms var(--ease-out);
+}
+.btn svg{flex:none;transition:transform 200ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--green-dark);box-shadow:0 8px 24px rgba(11,122,67,.24)}
+  .btn:hover .arrow-slide{transform:translateX(4px)}
+}
+.btn:active{transform:scale(.98)}
+.btn.lime{background:var(--lime);color:var(--lime-ink)}
+@media (hover:hover) and (pointer:fine){
+  .btn.lime:hover{background:#aad922;box-shadow:0 8px 28px rgba(184,230,46,.32)}
+}
+.btn.ghost{background:transparent;color:var(--green-dark);border:1.5px solid var(--green)}
+@media (prefers-color-scheme:dark){.btn.ghost{color:var(--lime);border-color:var(--lime)}}
+@media (hover:hover) and (pointer:fine){
+  .btn.ghost:hover{background:rgba(11,122,67,.08);box-shadow:none}
+}
+.btn.ghost-dark{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+@media (hover:hover) and (pointer:fine){
+  .btn.ghost-dark:hover{border-color:var(--lime);color:var(--lime);background:rgba(184,230,46,.08);box-shadow:none}
+}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+
+/* Cantoneiras em L */
+.l-brackets{position:relative}
+.l-brackets::before,.l-brackets::after,
+.l-brackets .br-bl,.l-brackets .br-br{
+  content:"";position:absolute;width:14px;height:14px;pointer-events:none;
+  border-color:var(--lime);border-style:solid;border-width:0;opacity:.75;
+}
+.l-brackets::before{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px;border-top-left-radius:4px}
+.l-brackets::after{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px;border-top-right-radius:4px}
+.l-brackets .br-bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:4px}
+.l-brackets .br-br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:4px}
+
+/* Textura de ruído sutil para superfícies escuras */
+.noise-bg{position:relative;isolation:isolate}
+.noise-bg::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.noise-bg > *{position:relative;z-index:1}
+
+/* Header flutuante em pílula translúcida */
+.topbar-wrap{
+  position:fixed;top:10px;left:0;right:0;z-index:50;
+  padding-inline:12px;pointer-events:none;
+}
+.topbar{
+  pointer-events:auto;
+  max-width:1100px;margin-inline:auto;
+  background:rgba(4,33,20,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;
+  padding:6px 8px 6px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  color:#F2F0E8;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);
+  transition:background 200ms ease,border-color 200ms ease;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-family:var(--font-display);font-weight:800;font-size:.95rem;letter-spacing:-.01em;min-height:36px}
+.brand .logo-igreen{height:24px;width:auto;display:block}
+.brand .logo-kwai{height:26px;width:auto;display:block}
+.brand-sep{width:1px;height:20px;background:rgba(255,255,255,.24);flex:none}
+@media(min-width:900px){
+  .brand .logo-igreen{height:28px}
+  .brand .logo-kwai{height:30px}
+  .brand-sep{height:24px}
+}
+.nav-links{display:none;position:relative;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06)}
+.nav-links a{
+  position:relative;z-index:2;text-decoration:none;color:rgba(242,240,232,.78);
+  font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;
+  min-height:36px;display:inline-flex;align-items:center;white-space:nowrap;
+  transition:color 180ms ease;
+}
+.nav-links a.is-active,.nav-links a:hover{color:#fff}
+.nav-pill{
+  position:absolute;top:3px;left:3px;height:calc(100% - 6px);width:0;z-index:1;
+  border-radius:999px;background:rgba(184,230,46,.2);border:1px solid rgba(184,230,46,.45);
+  transition:transform 260ms var(--ease-out),width 260ms var(--ease-out),opacity 200ms ease;
+  opacity:0;pointer-events:none;
+}
+.topbar-cta{
+  display:none;min-height:38px;padding:8px 16px;border-radius:999px;
+  background:var(--lime);color:var(--lime-ink);font-family:var(--font-display);
+  font-weight:700;font-size:.82rem;text-decoration:none;white-space:nowrap;
+  transition:transform 140ms var(--ease-out),background 160ms ease;
+}
+.topbar-cta:active{transform:scale(.97)}
+.topbar-mob-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;
+  border-radius:999px;background:rgba(184,230,46,.16);border:1px solid rgba(184,230,46,.38);
+  color:var(--lime);font-size:.78rem;font-weight:700;text-decoration:none;white-space:nowrap;
+}
+@media(min-width:900px){
+  .topbar-wrap{top:14px}
+  .topbar{padding:6px 8px 6px 18px}
+  .nav-links{display:flex}
+  .topbar-cta{display:inline-flex;align-items:center;gap:6px}
+  .topbar-mob-link{display:none}
+}
+
+/* Hero */
+.hero{
+  background:var(--green-deep);
+  color:#F2F0E8;
+  padding-top:78px;
+  padding-bottom:48px;
+  overflow:hidden;
+  position:relative;
+}
+@media(min-width:900px){.hero{padding-top:112px;padding-bottom:84px}}
+.hero-glow{
+  position:absolute;top:-120px;right:-80px;width:540px;height:540px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,230,46,.22) 0%,rgba(11,122,67,.18) 42%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.hero-watermark{
+  position:absolute;right:-3vw;bottom:-6vw;z-index:0;pointer-events:none;user-select:none;
+  font-family:var(--font-display);font-weight:800;font-size:clamp(10rem,30vw,24rem);
+  line-height:.85;letter-spacing:-0.05em;color:transparent;
+  -webkit-text-stroke:1.5px rgba(184,230,46,.14);
+}
+.hero-veil{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:#021009;opacity:0;backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
+}
+.hero .wrap{position:relative;z-index:3;display:grid;gap:32px}
+@media(min-width:920px){
+  .hero .wrap{grid-template-columns:1.18fr .82fr;align-items:center;gap:48px}
+}
+.hero .kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--lime);font-size:.82rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+}
+.hero h1{
+  font-size:clamp(2.15rem,6.6vw,3.9rem);line-height:1.06;margin:14px 0 16px;
+  letter-spacing:-0.025em;color:#fff;
+}
+.hero h1 .hl{color:var(--lime)}
+.rotator{
+  display:inline-block;position:relative;vertical-align:bottom;
+  color:var(--lime);perspective:600px;
+}
+.rot-word{display:none;white-space:nowrap}
+.rot-word.is-active{display:inline-block}
+.rot-char{display:inline-block;transform-origin:50% 50% -12px;will-change:transform,opacity}
+.hero p.lead{font-size:clamp(1.02rem,2.5vw,1.2rem);color:#D3E5D8;margin:0 0 26px;max-width:36em}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .ctas .btn{flex:1 1 220px}
+.hero .fine{font-size:.86rem;color:#A8C7B3;margin-top:14px;max-width:44em}
+.chips{display:flex;flex-wrap:wrap;gap:10px 18px;margin:22px 0 0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.9rem;color:#E7F3EA}
+.chips li svg{color:var(--lime);flex:none}
+
+/* Card do Hero (elevação real + cantoneiras) */
+.hero-card{
+  background:var(--surface);color:var(--ink);border-radius:18px;padding:24px;
+  box-shadow:var(--shadow-elev);border:1px solid var(--line);
+}
+@media(min-width:920px){.hero-card{transform:translateY(14px);padding:28px}}
+.hero-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.hero-card h2{margin:0;font-size:1.15rem}
+.hero-card-tag{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green-dark);padding:4px 8px;border-radius:6px;background:var(--ok-bg)}
+@media (prefers-color-scheme:dark){.hero-card-tag{color:var(--lime)}}
+.hero-card p{margin:0;color:var(--muted);font-size:.94rem}
+.bill{margin-top:16px;background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:16px}
+.bill .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.96rem}
+.bill .row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bill .row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:800;color:var(--green-dark);font-size:1.04rem}
+@media(prefers-color-scheme:dark){.bill .row.total{color:var(--lime)}}
+
+/* Marquee */
+.marquee-band{
+  background:var(--green-deep);border-top:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.1);color:#DDF0E2;
+  overflow:hidden;padding:13px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+}
+.marquee-track{
+  display:flex;width:max-content;gap:0;will-change:transform;
+  animation:marquee-scroll 34s linear infinite;
+}
+.marquee-band.is-paused .marquee-track{animation-play-state:paused}
+.marquee-item{
+  display:inline-flex;align-items:center;gap:14px;padding-inline:14px;
+  font-family:var(--font-display);font-size:.86rem;font-weight:700;letter-spacing:.03em;white-space:nowrap;
+}
+.marquee-dot{width:5px;height:5px;border-radius:50%;background:var(--lime);flex:none}
+@keyframes marquee-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+
+/* Seções gerais */
+section{padding:64px 0}
+@media(min-width:900px){section{padding:88px 0}}
+section h2.title{font-size:clamp(1.65rem,4.5vw,2.45rem);line-height:1.12;margin:0 0 12px;letter-spacing:-0.02em}
+section p.sub{color:var(--muted);margin:0 0 32px;max-width:44em;font-size:1.04rem}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:10px;background:var(--green);color:#fff;
+  font-family:var(--font-display);font-weight:800;font-size:.9rem;flex:none;
+  font-variant-numeric:tabular-nums;transition:background 240ms ease,color 240ms ease,box-shadow 240ms ease;
+}
+
+/* Vídeos */
+.videos{display:grid;gap:20px}
+@media(min-width:860px){.videos{grid-template-columns:repeat(3,1fr);gap:24px}}
+.video-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:transform 260ms var(--ease-out),opacity 260ms var(--ease-out),border-color 260ms ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .videos:has(.video-card:hover) .video-card:not(:hover){opacity:.72}
+  .video-card:hover{transform:scale(1.02);border-color:var(--green)}
+}
+.video-card.is-tapped{transform:scale(1.01);border-color:var(--green)}
+.poster{
+  position:relative;aspect-ratio:16/10;border:0;width:100%;cursor:pointer;
+  color:#fff;text-align:left;padding:18px;display:flex;flex-direction:column;
+  justify-content:space-between;overflow:hidden;background:#062E1B;
+}
+.poster.p1{background:linear-gradient(145deg,#062E1B 0%,#0B4D2E 100%)}
+.poster.p2{background:linear-gradient(145deg,#052A24 0%,#0B5947 100%)}
+.poster.p3{background:linear-gradient(145deg,#132E08 0%,#265410 100%)}
+.poster-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+.poster-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;width:100%}
+.poster .dur{
+  background:rgba(4,20,12,.68);border:1px solid rgba(255,255,255,.16);
+  border-radius:6px;padding:4px 9px;font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.poster .play-wrap{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px}
+.poster .play-ring{
+  position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(184,230,46,.55);
+  animation:pulse-ring 2.4s var(--ease-out) infinite;pointer-events:none;
+}
+@keyframes pulse-ring{
+  0%{transform:scale(.92);opacity:.85}
+  75%{transform:scale(1.32);opacity:0}
+  100%{transform:scale(1.32);opacity:0}
+}
+.poster .play{
+  position:relative;width:58px;height:58px;border-radius:50%;background:var(--lime);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.38);transition:transform 200ms var(--ease-out);
+}
+.poster:hover .play{transform:scale(1.06)}
+.poster .play svg{margin-left:3px}
+.poster .soon{position:relative;z-index:2;font-size:.8rem;font-weight:600;color:#DCEFE0}
+.video-card .body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.video-card h3{margin:0;font-size:1.1rem;display:flex;gap:10px;align-items:center}
+.video-card p{margin:0;color:var(--muted);font-size:.96rem}
+.roteiro{background:var(--surface-alt);border-left:3px solid var(--green);border-radius:4px 10px 10px 4px;padding:12px 14px;font-size:.9rem;margin-top:auto}
+.roteiro strong{display:block;margin-bottom:3px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--green-dark)}
+@media (prefers-color-scheme:dark){.roteiro strong{color:var(--lime)}}
+.video-note{display:none;background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:12px 14px;font-size:.9rem;font-weight:600}
+.video-note.show{display:block}
+
+/* Como funciona (assimétrico + linha vertical com scroll) */
+.how-section{border-top:1px solid var(--line)}
+.cols{display:grid;gap:24px}
+@media(min-width:860px){.cols{grid-template-columns:1.12fr .88fr;gap:32px;align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+@media(min-width:860px){.panel{padding:28px}}
+.panel h3{margin:0 0 20px;font-size:1.2rem}
+.steps-wrap{position:relative}
+.steps-rail{
+  position:absolute;left:15px;top:16px;bottom:24px;width:2px;background:var(--line);
+}
+.steps-rail-fill{
+  width:100%;height:100%;background:var(--lime);transform-origin:top center;transform:scaleY(0);
+}
+.steps-rail-dot{
+  position:absolute;left:50%;top:0;width:10px;height:10px;border-radius:50%;
+  background:var(--lime);box-shadow:0 0 12px var(--lime);
+  transform:translate(-50%,-50%);opacity:0;
+}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px;position:relative;z-index:2}
+ol.steps li{display:flex;gap:16px;align-items:flex-start}
+ol.steps li.is-lit .step-num{background:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 4px var(--lime-soft)}
+ol.steps strong{display:block;margin-bottom:2px}
+ol.steps span{color:var(--muted);font-size:.96rem}
+
+ul.check{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+ul.check li{display:flex;gap:12px;align-items:flex-start}
+ul.check .tick{
+  flex:none;width:26px;height:26px;border-radius:8px;background:var(--ok-bg);
+  color:var(--green-dark);display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+@media (prefers-color-scheme:dark){ul.check .tick{color:var(--lime)}}
+ul.check .tick path{stroke-dasharray:24;stroke-dashoffset:0}
+ul.check span{color:var(--muted);font-size:.95rem}
+ul.check strong{color:var(--ink)}
+
+/* Simulador */
+.sim-section{padding-top:0}
+.sim{
+  background:var(--green-deep);color:#F2F0E8;border-radius:20px;
+  padding:28px 20px;border:1px solid rgba(255,255,255,.1);
+}
+@media(min-width:860px){.sim{padding:44px}}
+.sim h2{margin:0 0 8px;font-size:clamp(1.55rem,4vw,2.2rem);color:#fff}
+.sim p.sim-lead{color:#C8E2D0;margin:0 0 28px;max-width:42em}
+.sim-grid{display:grid;gap:26px}
+@media(min-width:860px){.sim-grid{grid-template-columns:1fr 1.05fr;align-items:center;gap:40px}}
+.sim label{font-family:var(--font-display);font-weight:700;display:block;margin-bottom:10px;font-size:.95rem}
+.sim .money{
+  display:flex;align-items:center;gap:10px;background:#fff;color:#062E1B;
+  border-radius:12px;padding:6px 16px;max-width:340px;border:2px solid transparent;
+  transition:border-color 180ms ease;
+}
+.sim .money:focus-within{border-color:var(--lime)}
+.sim .money span{font-weight:700;color:#445E50}
+.sim .money input{border:0;outline:0;font-family:var(--font-display);font-size:1.65rem;font-weight:800;width:100%;min-height:50px;color:#062E1B;background:transparent;font-variant-numeric:tabular-nums}
+.sim input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;
+  margin-top:20px;cursor:pointer;min-height:48px;background:transparent;
+}
+.sim input[type=range]::-webkit-slider-runnable-track{
+  height:8px;border-radius:999px;
+  background:linear-gradient(90deg,var(--lime) var(--range-pct,13%),rgba(255,255,255,.2) var(--range-pct,13%));
+}
+.sim input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;
+  background:var(--lime);border:3px solid var(--green-deep);margin-top:-8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform 150ms var(--ease-out);
+}
+.sim input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+.sim input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:rgba(255,255,255,.2)}
+.sim input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--lime)}
+.sim input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--lime);border:3px solid var(--green-deep)}
+.sim .range-labels{display:flex;justify-content:space-between;color:#A8C7B3;font-size:.82rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.sim-out{display:grid;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+.sim-out .out{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  transition:box-shadow 300ms ease,border-color 300ms ease;
+}
+.sim-out .out.is-flashing{border-color:rgba(184,230,46,.65);box-shadow:0 0 24px rgba(184,230,46,.2)}
+.sim-out .out small{display:block;color:#C8E2D0;font-size:.85rem}
+.sim-out .out span{font-size:.85rem;color:#9BBAA6}
+.sim-out .out strong{font-family:var(--font-display);font-size:clamp(1.35rem,4vw,1.85rem);color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sim .fine{font-size:.86rem;color:#A8C7B3;margin:22px 0 0}
+
+/* FAQ (layout editorial assimétrico no desktop) */
+.faq-layout{display:grid;gap:28px}
+@media(min-width:900px){
+  .faq-layout{grid-template-columns:.78fr 1.22fr;gap:48px;align-items:start}
+  .faq-aside{position:sticky;top:92px}
+}
+.faq-list{border-top:1px solid var(--line)}
+details.faq{border-bottom:1px solid var(--line);overflow:hidden}
+details.faq summary{
+  cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:1.03rem;
+  padding:18px 4px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;
+}
+details.faq summary::-webkit-details-marker{display:none}
+.faq-icon{
+  flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--green-dark);
+  transition:transform 260ms var(--ease-out),background 200ms ease,border-color 200ms ease;
+}
+@media (prefers-color-scheme:dark){.faq-icon{color:var(--lime)}}
+details.faq[open] .faq-icon{transform:rotate(45deg);background:var(--ok-bg);border-color:var(--green)}
+details.faq .a{overflow:hidden}
+details.faq .a-inner{padding:0 4px 20px;color:var(--muted);font-size:.98rem}
+details.faq .a p{margin:0}
+
+/* Cadastro */
+#cadastro{background:var(--surface-alt);border-top:1px solid var(--line)}
+.form-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow-elev);padding:22px;overflow:hidden;
+}
+@media(min-width:820px){.form-card{padding:36px}}
+.progress-head{display:flex;justify-content:space-between;gap:12px;font-family:var(--font-display);font-weight:700;font-size:.94rem;margin-bottom:10px}
+.progress-head span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:8px;background:var(--surface-alt);border-radius:999px;overflow:hidden;margin-bottom:26px;position:relative}
+.progress i{
+  display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--lime));
+  border-radius:999px;transition:width 360ms var(--ease-out);width:20%;position:relative;
+}
+.progress i::after{
+  content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:12px;height:12px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 10px var(--lime);
+}
+fieldset{border:0;margin:0;padding:0;display:none}
+fieldset.active{display:block}
+legend{font-size:1.35rem;font-weight:800;padding:0;margin-bottom:6px}
+.step-help{color:var(--muted);margin:0 0 20px;font-size:.98rem}
+.grid{display:grid;gap:16px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+.field label{font-weight:600;font-size:.93rem;display:block;margin-bottom:6px}
+.field .hint{font-size:.84rem;color:var(--muted);margin-top:5px}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=date],.field input[type=number],.field select{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--ink);font-size:1rem;
+  transition:border-color 180ms ease,box-shadow 180ms ease;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--lime-soft);
+}
+.field.invalid input,.field.invalid select{border-color:var(--error)}
+.err{display:none;color:var(--error);font-weight:600;font-size:.88rem;margin-top:6px}
+.field.invalid .err{display:block}
+.radio-row{display:grid;gap:12px}
+@media(min-width:560px){.radio-row{grid-template-columns:1fr 1fr}}
+.radio-card{
+  display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);
+  border-radius:12px;padding:16px;cursor:pointer;min-height:56px;
+  transition:border-color 180ms ease,background 180ms ease;
+}
+.radio-card:has(input:checked){border-color:var(--green);background:var(--ok-bg)}
+.radio-card input{width:22px;height:22px;accent-color:var(--green);flex:none;margin-top:2px}
+.radio-card strong{display:block;font-size:.98rem}
+.radio-card span{color:var(--muted);font-size:.9rem}
+.upload{border:1.5px dashed var(--green);border-radius:12px;padding:18px;background:var(--ok-bg)}
+.upload label{font-weight:700;display:block;margin-bottom:4px}
+.upload p{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.upload input[type=file]{width:100%;font-size:.92rem;padding:8px 0}
+.file-ok{display:none;align-items:center;gap:8px;font-weight:600;color:var(--green-dark);margin-top:8px;word-break:break-all;font-size:.92rem}
+@media(prefers-color-scheme:dark){.file-ok{color:var(--lime)}}
+.file-ok.show{display:flex}
+.file-ok svg{flex:none}
+.file-ok.show svg path{stroke-dasharray:24;animation:draw-check 320ms var(--ease-out) forwards}
+@keyframes draw-check{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.notice{border-radius:12px;padding:15px 17px;font-weight:500;margin:18px 0;font-size:.94rem}
+.notice.warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid rgba(180,140,0,.2)}
+.notice.ok{background:var(--ok-bg);border:1px solid rgba(11,122,67,.2)}
+.notice p{margin:0}
+.form-nav{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.form-nav .btn{flex:1 1 180px}
+.terms-box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-height:240px;overflow:auto;color:var(--muted);background:var(--surface-alt);font-size:.94rem}
+.terms-box p{margin:0 0 10px}
+.accept{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;cursor:pointer}
+.accept input{width:24px;height:24px;accent-color:var(--green);flex:none;margin-top:2px}
+.review{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:20px}
+.review h3{margin:0;padding:14px 18px;background:var(--surface-alt);font-size:1rem}
+.review dl{margin:0}
+.review .r{display:flex;justify-content:space-between;gap:16px;padding:11px 18px;border-top:1px solid var(--line);font-size:.94rem}
+.review dt{color:var(--muted)}
+.review dd{margin:0;font-weight:600;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}
+.final-msg{display:none;margin-top:20px}
+.final-msg.show{display:block}
+
+/* Diagnóstico + Rodapé */
+details.diag{border:1px dashed var(--line);border-radius:12px;padding:6px 16px;margin-top:26px;color:var(--muted);font-size:.88rem}
+details.diag summary{cursor:pointer;font-weight:700;display:flex;align-items:center}
+details.diag code{word-break:break-all}
+
+footer{
+  background:var(--green-deep);color:#CBE2D2;padding:44px 0 56px;
+  overflow:hidden;border-top:1px solid rgba(255,255,255,.1);
+}
+.footer-wordmark{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(2.8rem,11.5vw,9.5rem);line-height:.88;
+  letter-spacing:-0.04em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1.5px rgba(184,230,46,.22);
+  margin:0 -4vw 28px;user-select:none;
+}
+footer strong{color:#fff}
+footer p{margin:8px 0;max-width:54em;font-size:.94rem}
+
+/* Sticky CTA Mobile */
+.sticky-cta{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+  transform:translateY(110%);
+  transition:transform 280ms var(--ease-out);
+}
+.sticky-cta.is-visible{transform:translateY(0)}
+.sticky-cta .btn{width:100%}
+@media(min-width:900px){.sticky-cta{display:none}}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion:reduce){
+  .marquee-track{animation:none!important}
+  .poster .play-ring{animation:none!important;opacity:0}
+  .rot-word{display:none!important}
+  .rot-word:first-child{display:inline-block!important}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .sticky-cta{transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar-wrap">
+  <header class="topbar" aria-label="Navegação principal">
+    <a class="brand" href="#" aria-label="iGreen Energy e Kwai">
+      <img class="logo-igreen" src="igreen logo.svg" alt="iGreen Energy" width="88" height="28">
+      <span class="brand-sep" aria-hidden="true"></span>
+      <img class="logo-kwai" src="kwai-logo.png" alt="Kwai" width="18" height="30">
+    </a>
+    <nav class="nav-links" aria-label="Seções da página">
+      <span class="nav-pill" aria-hidden="true"></span>
+      <a href="#videos" data-spy="videos">Vídeos</a>
+      <a href="#como-funciona" data-spy="como-funciona">Como funciona</a>
+      <a href="#simulador" data-spy="simulador">Simulador</a>
+      <a href="#duvidas" data-spy="duvidas">Dúvidas</a>
+      <a href="#cadastro" data-spy="cadastro">Cadastro</a>
+    </nav>
+    <a class="topbar-cta" href="#cadastro">
+      Começar
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a class="topbar-mob-link" href="#cadastro">Cadastro</a>
+  </header>
+</div>
+
+<div class="hero noise-bg" id="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-watermark" aria-hidden="true">10%</div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="kicker hero-anim">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Energia limpa com desconto
+      </span>
+      <h1 class="hero-anim">
+        Pelo menos <span class="hl">10% de desconto</span> na sua conta de luz,
+        <span class="rotator" aria-live="off">
+          <span class="rot-word is-active">sem placas.</span>
+          <span class="rot-word">sem obra.</span>
+          <span class="rot-word">sem investimento.</span>
+        </span>
+      </h1>
+      <p class="lead hero-anim">Sem placas no telhado, sem obra e sem investimento inicial. Primeiro entenda como funciona em vídeos curtos — só depois você decide se quer se cadastrar.</p>
+      <div class="ctas hero-anim">
+        <a class="btn lime" href="#videos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+          Ver os vídeos curtos
+        </a>
+        <a class="btn ghost-dark" href="#cadastro">
+          Já entendi, quero começar
+          <svg class="arrow-slide" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <ul class="chips">
+        <li class="hero-chip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sem placas</li>
+        <li class="hero-chip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sem obra</li>
+        <li class="hero-chip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sem investimento inicial</li>
+        <li class="hero-chip"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Cadastro pelo celular</li>
+      </ul>
+      <p class="fine hero-anim">O percentual exato do seu desconto depende do seu estado, da distribuidora, do consumo e da leitura da sua fatura.</p>
+    </div>
+
+    <div class="hero-card l-brackets" aria-label="Exemplo de economia mínima">
+      <span class="br-bl" aria-hidden="true"></span><span class="br-br" aria-hidden="true"></span>
+      <div class="hero-card-head">
+        <h2>Exemplo simples</h2>
+        <span class="hero-card-tag">Mínimo 10%</span>
+      </div>
+      <p>Numa conta de R$ 200, com o desconto mínimo de 10%:</p>
+      <div class="bill">
+        <div class="row"><span>Conta de luz hoje</span><strong class="num">R$ 200,00</strong></div>
+        <div class="row"><span>Desconto mínimo (10%)</span><strong class="num">− R$ 20,00</strong></div>
+        <div class="row total"><span>Você economiza pelo menos</span><strong class="num">R$ 20/mês</strong></div>
+        <div class="row"><span>Em 12 meses, pelo menos</span><strong class="num">R$ 240,00</strong></div>
+      </div>
+      <p style="margin-top:14px">É um exemplo com o desconto mínimo. Use o simulador abaixo com o valor da sua conta.</p>
+    </div>
+  </div>
+</div>
+
+<div class="marquee-band" id="marqueeBand" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem placas</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem obra</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem investimento inicial</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Desconto na fatura</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Cadastro pelo celular</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem placas</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem obra</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Sem investimento inicial</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Desconto na fatura</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Cadastro pelo celular</span>
+  </div>
+</div>
+
+<main>
+<!-- VÍDEOS -->
+<section id="videos">
+  <div class="wrap">
+    <p class="sec-label reveal-item">Entenda antes</p>
+    <h2 class="title reveal-item">Antes de qualquer documento, entenda em 3 vídeos curtos</h2>
+    <p class="sub reveal-item">Nada de cair direto no formulário. Assista com calma — cada vídeo tem menos de 1 minuto. Os vídeos estão sendo gravados; os espaços e roteiros abaixo já mostram exatamente o que cada um vai explicar.</p>
+
+    <div class="videos">
+      <article class="video-card reveal-item">
+        <button class="poster p1" type="button" data-video="1" aria-label="Vídeo 1, o benefício. Vídeo em produção.">
+          <svg class="poster-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <pattern id="dots1" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="rgba(184,230,46,0.2)"/></pattern>
+            <rect width="400" height="250" fill="url(#dots1)"/>
+            <path d="M-10 190 Q90 120 190 165 T410 95" fill="none" stroke="rgba(184,230,46,0.38)" stroke-width="2"/>
+            <text x="275" y="215" font-family="Sora,sans-serif" font-weight="800" font-size="136" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2">01</text>
+          </svg>
+          <div class="poster-top"><span class="dur">≈ 40 segundos</span></div>
+          <span class="play-wrap">
+            <span class="play-ring" aria-hidden="true"></span>
+            <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#042114"/></svg></span>
+          </span>
+          <span class="soon">Vídeo em produção — toque para saber mais</span>
+        </button>
+        <div class="body">
+          <h3><span class="step-num">1</span> O benefício</h3>
+          <p>O que é o desconto na conta de luz e por que você não precisa instalar nada em casa.</p>
+          <div class="roteiro"><strong>Roteiro do vídeo</strong>“Você pode ter pelo menos 10% de desconto na conta de luz, sem placas, sem obra e sem pagar nada para começar. A energia continua chegando pela mesma rede de sempre.”</div>
+          <div class="video-note" id="note-1">Este vídeo está sendo gravado. Enquanto isso, o resumo está no roteiro acima — e você já pode seguir para o próximo passo.</div>
+        </div>
+      </article>
+
+      <article class="video-card reveal-item">
+        <button class="poster p2" type="button" data-video="2" aria-label="Vídeo 2, como funciona. Vídeo em produção.">
+          <svg class="poster-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <pattern id="dots2" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="rgba(255,255,255,0.16)"/></pattern>
+            <rect width="400" height="250" fill="url(#dots2)"/>
+            <path d="M40 205 H160 L210 140 H360" fill="none" stroke="rgba(184,230,46,0.35)" stroke-width="2"/>
+            <circle cx="160" cy="205" r="4" fill="#B8E62E" opacity=".6"/><circle cx="210" cy="140" r="4" fill="#B8E62E" opacity=".6"/>
+            <text x="258" y="215" font-family="Sora,sans-serif" font-weight="800" font-size="136" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2">02</text>
+          </svg>
+          <div class="poster-top"><span class="dur">≈ 50 segundos</span></div>
+          <span class="play-wrap">
+            <span class="play-ring" aria-hidden="true"></span>
+            <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#042114"/></svg></span>
+          </span>
+          <span class="soon">Vídeo em produção — toque para saber mais</span>
+        </button>
+        <div class="body">
+          <h3><span class="step-num">2</span> Como funciona na prática</h3>
+          <p>Os passos do cadastro e o que você vai precisar enviar: a fatura de energia e um documento pessoal do titular da conta.</p>
+          <div class="roteiro"><strong>Roteiro do vídeo</strong>“O cadastro é pelo celular: você envia a fatura de luz e o documento de quem está no nome da conta, confere os dados e aceita os termos. Sem visita técnica e sem instalação.”</div>
+          <div class="video-note" id="note-2">Este vídeo está sendo gravado. O passo a passo completo está logo abaixo, em “Como funciona”.</div>
+        </div>
+      </article>
+
+      <article class="video-card reveal-item">
+        <button class="poster p3" type="button" data-video="3" aria-label="Vídeo 3, prazos e dúvidas. Vídeo em produção.">
+          <svg class="poster-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <pattern id="dots3" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="rgba(184,230,46,0.22)"/></pattern>
+            <rect width="400" height="250" fill="url(#dots3)"/>
+            <circle cx="310" cy="120" r="95" fill="none" stroke="rgba(184,230,46,0.26)" stroke-width="1.5"/>
+            <circle cx="310" cy="120" r="60" fill="none" stroke="rgba(184,230,46,0.36)" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <text x="255" y="215" font-family="Sora,sans-serif" font-weight="800" font-size="136" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2">03</text>
+          </svg>
+          <div class="poster-top"><span class="dur">≈ 50 segundos</span></div>
+          <span class="play-wrap">
+            <span class="play-ring" aria-hidden="true"></span>
+            <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#042114"/></svg></span>
+          </span>
+          <span class="soon">Vídeo em produção — toque para saber mais</span>
+        </button>
+        <div class="body">
+          <h3><span class="step-num">3</span> Prazos e principais dúvidas</h3>
+          <p>O que acontece depois do cadastro e as dúvidas mais comuns de quem chega pelo anúncio.</p>
+          <div class="roteiro"><strong>Roteiro do vídeo</strong>“Depois do cadastro, seus dados e documentos são conferidos e você recebe as orientações dos próximos passos. O desconto é aplicado na fatura após a ativação do benefício na sua unidade consumidora.”</div>
+          <div class="video-note" id="note-3">Este vídeo está sendo gravado. As respostas às dúvidas mais comuns estão nas perguntas frequentes, mais abaixo.</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- RESUMO / COMO FUNCIONA -->
+<section id="como-funciona" class="how-section">
+  <div class="wrap">
+    <p class="sec-label reveal-item">Como funciona</p>
+    <h2 class="title reveal-item">Como funciona, em resumo</h2>
+    <p class="sub reveal-item">Três passos, tudo pelo celular. Você só envia documentos depois de entender a oferta.</p>
+    <div class="cols">
+      <div class="panel reveal-item">
+        <h3>Os passos do cadastro</h3>
+        <div class="steps-wrap" id="stepsWrap">
+          <div class="steps-rail" aria-hidden="true">
+            <div class="steps-rail-fill" id="stepsRailFill"></div>
+            <div class="steps-rail-dot" id="stepsRailDot"></div>
+          </div>
+          <ol class="steps">
+            <li data-step-item="1"><span class="step-num">1</span><div><strong>Envie sua fatura de energia</strong><span>Foto legível ou PDF da conta de luz mais recente.</span></div></li>
+            <li data-step-item="2"><span class="step-num">2</span><div><strong>Preencha os dados do titular</strong><span>Nome, CPF, celular e e-mail de quem está no nome da conta.</span></div></li>
+            <li data-step-item="3"><span class="step-num">3</span><div><strong>Envie o documento pessoal e aceite os termos</strong><span>Frente e verso do documento, conferência final e pronto: seus dados seguem para análise.</span></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel reveal-item">
+        <h3>Tenha em mãos</h3>
+        <ul class="check" id="checklist">
+          <li><span class="tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Fatura de energia recente</strong> <span>— em PDF ou foto nítida (JPG/PNG). É dela que saem distribuidora, consumo e número da instalação.</span></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Documento pessoal do titular</strong> <span>— frente e verso, foto legível.</span></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Celular com WhatsApp</strong> <span>— é por ele que você recebe orientações e confirmações do cadastro.</span></div></li>
+          <li><span class="tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>A conta no nome do titular</strong> <span>— o cadastro é feito para quem está no nome da fatura.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULADOR -->
+<section id="simulador" class="sim-section">
+  <div class="wrap">
+    <div class="sim noise-bg reveal-item">
+      <p class="sec-label on-dark">Simulador</p>
+      <h2>Quanto você economizaria?</h2>
+      <p class="sim-lead">Arraste ou digite o valor médio da sua conta de luz. O cálculo usa o desconto <strong>mínimo de 10%</strong> — seu desconto real pode ser maior e só é confirmado após a leitura da fatura.</p>
+      <div class="sim-grid">
+        <div>
+          <label for="billValue">Valor médio da sua conta</label>
+          <div class="money"><span aria-hidden="true">R$</span><input id="billValue" type="number" inputmode="decimal" min="0" max="10000" step="1" value="200" aria-describedby="simFine"></div>
+          <input id="billRange" type="range" min="80" max="1000" step="10" value="200" aria-label="Ajustar valor da conta">
+          <div class="range-labels"><span>R$ 80</span><span>R$ 1.000</span></div>
+        </div>
+        <div class="sim-out l-brackets" aria-live="polite">
+          <span class="br-bl" aria-hidden="true"></span><span class="br-br" aria-hidden="true"></span>
+          <div class="out" id="outMonth"><div><small>Você economiza pelo menos</small><span>por mês</span></div><strong id="saveMonth">R$ 20,00</strong></div>
+          <div class="out"><div><small>Em 12 meses, pelo menos</small><span>por ano</span></div><strong id="saveYear">R$ 240,00</strong></div>
+          <div class="out"><div><small>Sua conta cairia para no máximo</small><span>estimativa</span></div><strong id="newBill">R$ 180,00</strong></div>
+        </div>
+      </div>
+      <p class="fine" id="simFine">Estimativa com o desconto mínimo de 10% sobre o valor informado. O percentual final depende do seu estado, da distribuidora, do consumo e da análise da fatura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="duvidas">
+  <div class="wrap">
+    <div class="faq-layout">
+      <div class="faq-aside">
+        <p class="sec-label reveal-once">Dúvidas</p>
+        <h2 class="title reveal-once">Perguntas frequentes</h2>
+        <p class="sub reveal-once" style="margin-bottom:0">As dúvidas mais comuns de quem chega pelo anúncio, respondidas sem letra miúda.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq reveal-once"><summary>Preciso instalar placa solar em casa?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>Não. Não há placas, obra nem instalação na sua casa. A energia continua chegando pela mesma rede da sua distribuidora — o que muda é o desconto aplicado na fatura.</p></div></div></details>
+        <details class="faq reveal-once"><summary>Preciso pagar alguma coisa para começar?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>Não há investimento inicial para aderir. Você faz o cadastro pelo celular, envia a fatura e o documento do titular, e aguarda a conferência dos dados.</p></div></div></details>
+        <details class="faq reveal-once"><summary>Qual é o desconto exato que eu vou ter?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>O desconto é de pelo menos 10%. O percentual final depende do seu estado, da distribuidora e do seu consumo, e só é confirmado depois da leitura da sua fatura. Por isso não prometemos um número fechado antes de ver sua conta.</p></div></div></details>
+        <details class="faq reveal-once"><summary>A conta precisa estar no meu nome?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>Sim, o cadastro é feito com os dados do titular da fatura de energia. Se a conta está no nome de outra pessoa, é essa pessoa quem deve fazer o cadastro, com o documento dela.</p></div></div></details>
+        <details class="faq reveal-once"><summary>O que eu preciso enviar?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>Uma fatura de energia recente (PDF ou foto legível em JPG/PNG), a frente e o verso do documento pessoal do titular, e seus dados de contato — principalmente um celular com WhatsApp.</p></div></div></details>
+        <details class="faq reveal-once"><summary>O que acontece depois que eu envio o cadastro?<span class="faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><div class="a"><div class="a-inner"><p>Seus dados e documentos passam por conferência e você recebe as orientações dos próximos passos pelo contato informado. Se faltar alguma informação, a equipe entra em contato para completar — por isso confira o número de celular antes de enviar.</p></div></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CADASTRO -->
+<section id="cadastro">
+  <div class="wrap">
+    <p class="sec-label reveal-once">Cadastro</p>
+    <h2 class="title reveal-once">Comece seu cadastro</h2>
+    <p class="sub reveal-once">São 5 etapas rápidas, no seu ritmo. Você pode voltar e corrigir qualquer campo antes de concluir.</p>
+
+    <form class="form-card l-brackets reveal-once" id="leadForm" novalidate>
+      <span class="br-bl" aria-hidden="true"></span><span class="br-br" aria-hidden="true"></span>
+      <div class="notice warn" style="margin-top:0"><p><strong>Versão de apresentação:</strong> esta página ainda está sendo conectada ao sistema da iGreen. Você pode percorrer e conferir todas as etapas, mas nenhum cadastro é enviado nesta fase — o envio real será ativado na integração.</p></div>
+      <div class="progress-head"><span id="stepTitle">Etapa 1 de 5 — Sua fatura</span><span id="stepPct">20%</span></div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+      <!-- Etapa 1 -->
+      <fieldset data-step="1" class="active">
+        <legend>Sua fatura de energia</legend>
+        <p class="step-help">É da fatura que saem a distribuidora, o consumo e o número da instalação — dados necessários para confirmar seu desconto.</p>
+        <div class="radio-row" role="radiogroup" aria-label="Você tem a fatura em mãos?">
+          <label class="radio-card"><input type="radio" name="hasBill" value="sim" checked><span><strong>Sim, tenho a fatura aqui</strong><span>Vou enviar o PDF ou uma foto agora.</span></span></label>
+          <label class="radio-card"><input type="radio" name="hasBill" value="nao"><span><strong>Ainda não tenho</strong><span>Quero preencher os dados primeiro.</span></span></label>
+        </div>
+        <div class="notice warn" id="noBillNotice" hidden><p>Sem problema: você pode preencher as próximas etapas, mas o cadastro só é concluído com a fatura enviada. Se conseguir, baixe a fatura no aplicativo ou site da sua distribuidora e volte aqui.</p></div>
+        <div class="field" id="f-billFile" style="margin-top:18px">
+          <div class="upload">
+            <label for="billFile">Enviar fatura de energia</label>
+            <p>Formatos aceitos: <strong>PDF, JPG ou PNG</strong>. Foto nítida, sem cortes, mostrando a fatura inteira. Fotos em HEIC (iPhone) ou WEBP não são aceitas — nesse caso, envie o PDF da distribuidora ou uma captura de tela da fatura.</p>
+            <input type="file" id="billFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <div class="file-ok" id="billFileOk"></div>
+          </div>
+          <div class="err" role="alert"></div>
+        </div>
+      </fieldset>
+
+      <!-- Etapa 2 -->
+      <fieldset data-step="2">
+        <legend>Endereço e consumo</legend>
+        <p class="step-help">Confira esses dados na sua fatura. Eles definem qual desconto vale para a sua unidade.</p>
+        <div class="grid two">
+          <div class="field" id="f-cep"><label for="cep">CEP</label><input id="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-city"><label for="city">Cidade</label><input id="city" type="text" autocomplete="address-level2" placeholder="Sua cidade"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-uf"><label for="uf">Estado (UF)</label>
+            <select id="uf"><option value="">Selecione…</option></select><div class="err" role="alert"></div></div>
+          <div class="field" id="f-distributor"><label for="distributor">Distribuidora de energia</label><input id="distributor" type="text" placeholder="Ex.: a empresa que emite sua fatura"><div class="hint">Está no topo da fatura.</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-consumption"><label for="consumption">Consumo médio (kWh/mês)</label><input id="consumption" type="number" inputmode="numeric" min="1" placeholder="Ex.: 250"><div class="hint">Aparece na fatura como consumo do mês.</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-installation"><label for="installation">Número da instalação / unidade consumidora</label><input id="installation" type="text" inputmode="numeric" placeholder="Número impresso na fatura"><div class="err" role="alert"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- Etapa 3 -->
+      <fieldset data-step="3">
+        <legend>Dados do titular</legend>
+        <p class="step-help">Dados de quem está no nome da fatura de energia.</p>
+        <div class="grid two">
+          <div class="field" id="f-name"><label for="name">Nome completo</label><input id="name" type="text" autocomplete="name" placeholder="Nome igual ao do documento"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-cpf"><label for="cpf">CPF</label><input id="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-birth"><label for="birth">Data de nascimento</label><input id="birth" type="date" autocomplete="bday"><div class="err" role="alert"></div></div>
+          <div class="field" id="f-phone"><label for="phone">Celular com WhatsApp</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15"><div class="hint">É por ele que você recebe as orientações do cadastro.</div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-email"><label for="email">E-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@exemplo.com"><div class="err" role="alert"></div></div>
+        </div>
+      </fieldset>
+
+      <!-- Etapa 4 -->
+      <fieldset data-step="4">
+        <legend>Documento pessoal</legend>
+        <p class="step-help">Foto legível da frente e do verso do documento do titular. Sem reflexo e sem cortar as bordas.</p>
+        <div class="grid two">
+          <div class="field" id="f-docFront"><div class="upload">
+            <label for="docFront">Frente do documento</label>
+            <p>PDF, JPG ou PNG. HEIC/WEBP não são aceitos.</p>
+            <input type="file" id="docFront" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <div class="file-ok" id="docFrontOk"></div>
+          </div><div class="err" role="alert"></div></div>
+          <div class="field" id="f-docBack"><div class="upload">
+            <label for="docBack">Verso do documento</label>
+            <p>PDF, JPG ou PNG. HEIC/WEBP não são aceitos.</p>
+            <input type="file" id="docBack" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <div class="file-ok" id="docBackOk"></div>
+          </div><div class="err" role="alert"></div></div>
+        </div>
+        <div class="notice ok"><p>Seus documentos são usados apenas para conferir a titularidade e concluir o cadastro do desconto.</p></div>
+      </fieldset>
+
+      <!-- Etapa 5 -->
+      <fieldset data-step="5">
+        <legend>Termos e conferência final</legend>
+        <p class="step-help">Leia o resumo abaixo e confira seus dados antes de concluir.</p>
+        <div class="terms-box" tabindex="0" aria-label="Resumo dos termos">
+          <p><strong>Resumo para leitura.</strong> O texto oficial e completo dos termos e do contrato é apresentado no fluxo oficial de adesão da iGreen/Conexão Green antes da assinatura. Este resumo não substitui esse documento.</p>
+          <p>Ao concluir o cadastro, você solicita a análise da sua unidade consumidora para aplicação de desconto de pelo menos 10% sobre a conta de energia, sem instalação de placas, sem obra e sem investimento inicial.</p>
+          <p>O percentual final do desconto depende do estado, da distribuidora, do consumo e da leitura da fatura enviada, e é confirmado após a análise.</p>
+          <p>Você declara que os dados informados são do titular da fatura e que os documentos enviados são verdadeiros e legíveis. Dados incorretos ou documentos ilegíveis podem atrasar ou impedir a conclusão do cadastro.</p>
+          <p>Você autoriza o contato pelos canais informados (celular/WhatsApp e e-mail) para orientações sobre o andamento do cadastro.</p>
+        </div>
+        <div class="field" id="f-accept">
+          <label class="accept"><input type="checkbox" id="accept"><span>Li o resumo acima e concordo em seguir para a leitura e aceite dos termos oficiais de adesão.</span></label>
+          <div class="err" role="alert"></div>
+        </div>
+
+        <div class="review" aria-label="Conferência dos dados">
+          <h3>Confira seus dados</h3>
+          <dl id="reviewList"></dl>
+        </div>
+
+        <div class="notice warn final-msg" id="finalMsg" role="status">
+          <p><strong>Seus dados foram conferidos nesta página, mas ainda não foram enviados.</strong></p>
+          <p style="margin-top:6px">A conexão desta página com o sistema da iGreen está em fase de integração. Assim que ela estiver ativa, este botão enviará seu cadastro diretamente para análise, vinculado ao licenciado responsável. Nenhum dado foi transmitido agora.</p>
+        </div>
+      </fieldset>
+
+      <div class="form-nav">
+        <button type="button" class="btn ghost" id="btnBack" hidden>← Voltar</button>
+        <button type="button" class="btn" id="btnNext">Continuar →</button>
+        <button type="submit" class="btn lime" id="btnSubmit" hidden>Concluir e conferir envio</button>
+      </div>
+    </form>
+
+    <details class="diag">
+      <summary>Diagnóstico da visita (para teste)</summary>
+      <p id="diagBody">Verificando parâmetros do anúncio…</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="noise-bg" id="rodape">
+  <div class="wrap">
+    <div class="footer-wordmark" aria-hidden="true">Conexão Green</div>
+    <p class="footer-stagger"><strong>Conexão Green · iGreen Energy</strong></p>
+    <p class="footer-stagger">Atendimento por licenciado parceiro: <strong>Magdiel Unglaub</strong> (código de licenciado 153075). Quando o envio estiver ativo, o cadastro será vinculado a este licenciado para acompanhamento.</p>
+    <p class="footer-stagger">Desconto de pelo menos 10% na conta de luz, sem placas, sem obra e sem investimento inicial. O percentual final depende de estado, distribuidora, consumo e análise da fatura.</p>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta"><a class="btn" href="#cadastro">Quero meu desconto na conta de luz</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var HAS_GSAP=typeof window.gsap!=="undefined"&&typeof window.ScrollTrigger!=="undefined";
+
+/* ---------- Parâmetros do anúncio (capturados e preservados em memória) ---------- */
+var PARAM_KEYS=["click_id","pixel_id","CampaignID","adSETID","CreativeID","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
+var adParams={};
+try{
+  var qs=new URLSearchParams(window.location.search);
+  PARAM_KEYS.forEach(function(k){var v=qs.get(k);if(v)adParams[k]=v;});
+}catch(e){}
+var diag=$("#diagBody");
+var found=Object.keys(adParams);
+if(found.length){
+  diag.innerHTML="Parâmetros capturados e preservados para o cadastro:<br>"+found.map(function(k){
+    return "<code>"+k+" = "+String(adParams[k]).replace(/[<>&"]/g,"")+"</code>";
+  }).join("<br>");
+}else{
+  diag.textContent="Nenhum parâmetro de anúncio (click_id, pixel_id, UTMs) veio nesta visita. Ao chegar pelo anúncio, eles são capturados e preservados automaticamente.";
+}
+
+/* ---------- Vídeos (espaços reservados) ---------- */
+$$("[data-video]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var card=btn.closest(".video-card");
+    if(card){
+      $$(".video-card").forEach(function(c){if(c!==card)c.classList.remove("is-tapped");});
+      card.classList.toggle("is-tapped");
+    }
+    var note=$("#note-"+btn.getAttribute("data-video"));
+    if(note){note.classList.toggle("show");}
+  });
+});
+
+/* ---------- Simulador (desconto mínimo de 10%) ---------- */
+var billValue=$("#billValue"),billRange=$("#billRange");
+var saveMonthEl=$("#saveMonth"),saveYearEl=$("#saveYear"),newBillEl=$("#newBill"),outMonthEl=$("#outMonth");
+var simState={month:20,year:240,bill:180};
+var flashTimer=null;
+function fmt(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function updateRangeTrack(){
+  var min=parseFloat(billRange.min)||80,max=parseFloat(billRange.max)||1000,val=parseFloat(billRange.value)||200;
+  var pct=Math.max(0,Math.min(100,((val-min)/(max-min))*100));
+  billRange.style.setProperty("--range-pct",pct.toFixed(1)+"%");
+}
+function renderSimNumbers(m,y,b){
+  saveMonthEl.textContent=fmt(m);
+  saveYearEl.textContent=fmt(y);
+  newBillEl.textContent=fmt(b);
+}
+function simUpdate(fromRange,immediate){
+  var v=parseFloat(fromRange?billRange.value:billValue.value);
+  if(isNaN(v)||v<0)v=0;
+  if(fromRange)billValue.value=Math.round(v);
+  else if(v>=80&&v<=1000)billRange.value=v;
+  updateRangeTrack();
+
+  var targetM=v*0.10,targetY=v*0.10*12,targetB=v*0.90;
+  if(immediate||REDUCED||!HAS_GSAP){
+    simState.month=targetM;simState.year=targetY;simState.bill=targetB;
+    renderSimNumbers(targetM,targetY,targetB);
+    return;
+  }
+  gsap.to(simState,{
+    month:targetM,year:targetY,bill:targetB,
+    duration:0.4,ease:"power2.out",overwrite:true,
+    onUpdate:function(){renderSimNumbers(simState.month,simState.year,simState.bill);}
+  });
+  outMonthEl.classList.add("is-flashing");
+  clearTimeout(flashTimer);
+  flashTimer=setTimeout(function(){outMonthEl.classList.remove("is-flashing");},340);
+}
+billValue.addEventListener("input",function(){simUpdate(false,false);});
+billRange.addEventListener("input",function(){simUpdate(true,false);});
+simUpdate(false,true);
+
+/* ---------- FAQ animação suave ---------- */
+$$("details.faq").forEach(function(det){
+  var sum=det.querySelector("summary");
+  var content=det.querySelector(".a");
+  if(!sum||!content)return;
+  sum.addEventListener("click",function(ev){
+    if(REDUCED||!HAS_GSAP)return;
+    ev.preventDefault();
+    if(!det.open){
+      det.open=true;
+      var h=content.scrollHeight;
+      gsap.fromTo(content,{height:0,opacity:0},{height:h,opacity:1,duration:0.32,ease:"power3.out",clearProps:"height"});
+    }else{
+      gsap.to(content,{height:0,opacity:0,duration:0.24,ease:"power2.out",onComplete:function(){
+        det.open=false;gsap.set(content,{clearProps:"height,opacity"});
+      }});
+    }
+  });
+});
+
+/* ---------- UF ---------- */
+var UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+var ufSel=$("#uf");
+UFS.forEach(function(u){var o=document.createElement("option");o.value=u;o.textContent=u;ufSel.appendChild(o);});
+
+/* ---------- Máscaras ---------- */
+function mask(el,fn){el.addEventListener("input",function(){el.value=fn(el.value);clearErr(el);});}
+function digits(s){return s.replace(/\D/g,"");}
+mask($("#cep"),function(v){v=digits(v).slice(0,8);return v.length>5?v.slice(0,5)+"-"+v.slice(5):v;});
+mask($("#cpf"),function(v){v=digits(v).slice(0,11);
+  if(v.length>9)return v.slice(0,3)+"."+v.slice(3,6)+"."+v.slice(6,9)+"-"+v.slice(9);
+  if(v.length>6)return v.slice(0,3)+"."+v.slice(3,6)+"."+v.slice(6);
+  if(v.length>3)return v.slice(0,3)+"."+v.slice(3);
+  return v;});
+mask($("#phone"),function(v){v=digits(v).slice(0,11);
+  if(v.length>7)return "("+v.slice(0,2)+") "+v.slice(2,7)+"-"+v.slice(7);
+  if(v.length>2)return "("+v.slice(0,2)+") "+v.slice(2);
+  if(v.length>0)return "("+v;
+  return v;});
+["city","distributor","installation","name","email","consumption"].forEach(function(id){
+  var el=document.getElementById(id);
+  el.addEventListener("input",function(){clearErr(el);});
+});
+ufSel.addEventListener("change",function(){clearErr(ufSel);});
+$("#birth").addEventListener("change",function(){clearErr(this);});
+$("#accept").addEventListener("change",function(){clearErr(this);});
+
+/* ---------- Erros amigáveis + shake discreto ---------- */
+function fieldOf(el){return el.closest(".field");}
+function setErr(el,msg){
+  var f=fieldOf(el);if(!f)return;
+  f.classList.add("invalid");
+  var e=f.querySelector(".err");if(e)e.textContent=msg;
+  if(!REDUCED&&HAS_GSAP){
+    gsap.fromTo(f,{x:-6},{x:0,duration:0.35,ease:"power2.out",keyframes:[{x:-6,duration:0.07},{x:6,duration:0.07},{x:-4,duration:0.07},{x:4,duration:0.07},{x:0,duration:0.07}]});
+  }
+}
+function clearErr(el){
+  var f=fieldOf(el);if(!f)return;
+  f.classList.remove("invalid");
+  var e=f.querySelector(".err");if(e)e.textContent="";
+}
+
+/* ---------- Arquivos ---------- */
+var ACCEPTED=["pdf","jpg","jpeg","png"];
+function checkFile(input,okEl){
+  var f=input.files&&input.files[0];
+  okEl.classList.remove("show");okEl.innerHTML="";
+  if(!f)return null;
+  var ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(ACCEPTED.indexOf(ext)===-1){
+    setErr(input,"Este formato ("+ext.toUpperCase()+") não é aceito. Envie em PDF, JPG ou PNG — se a foto do iPhone estiver em HEIC, envie o PDF da distribuidora ou uma captura de tela.");
+    input.value="";
+    return false;
+  }
+  if(f.size>15*1024*1024){
+    setErr(input,"Arquivo muito grande. Envie uma foto ou PDF de até 15 MB.");
+    input.value="";
+    return false;
+  }
+  clearErr(input);
+  var safeName=String(f.name).replace(/[<>&"]/g,"");
+  okEl.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Arquivo selecionado: '+safeName+"</span>";
+  okEl.classList.add("show");
+  return true;
+}
+[["billFile","billFileOk"],["docFront","docFrontOk"],["docBack","docBackOk"]].forEach(function(pair){
+  var input=document.getElementById(pair[0]),ok=document.getElementById(pair[1]);
+  input.addEventListener("change",function(){checkFile(input,ok);});
+});
+
+/* Fatura: sim/não */
+function hasBill(){var r=document.querySelector('input[name="hasBill"]:checked');return r&&r.value==="sim";}
+$$('input[name="hasBill"]').forEach(function(r){
+  r.addEventListener("change",function(){
+    $("#noBillNotice").hidden=hasBill();
+    if(!hasBill())clearErr($("#billFile"));
+  });
+});
+
+/* ---------- Validações ---------- */
+function validCPF(v){
+  v=digits(v);
+  if(v.length!==11||/^(\d)\1{10}$/.test(v))return false;
+  function calc(len){
+    var sum=0;
+    for(var i=0;i<len;i++)sum+=parseInt(v[i],10)*(len+1-i);
+    var d=(sum*10)%11;return d===10?0:d;
+  }
+  return calc(9)===parseInt(v[9],10)&&calc(10)===parseInt(v[10],10);
+}
+function req(id,msg,test){
+  var el=document.getElementById(id);
+  var ok=test?test(el.value):el.value.trim().length>0;
+  if(!ok){setErr(el,msg);return false;}
+  clearErr(el);return true;
+}
+var validators={
+  1:function(){
+    if(!hasBill())return true;
+    var input=$("#billFile");
+    if(!input.files||!input.files.length){
+      setErr(input,"Envie sua fatura em PDF, JPG ou PNG para continuar — ou escolha “Ainda não tenho” acima.");
+      return false;
+    }
+    return checkFile(input,$("#billFileOk"))===true;
+  },
+  2:function(){
+    var ok=true;
+    ok=req("cep","Informe o CEP com 8 números, como está na fatura.",function(v){return digits(v).length===8;})&&ok;
+    ok=req("city","Informe a cidade da unidade consumidora.")&&ok;
+    ok=req("uf","Selecione o estado (UF).")&&ok;
+    ok=req("distributor","Informe a distribuidora que emite sua fatura.")&&ok;
+    ok=req("consumption","Informe o consumo médio em kWh, como aparece na fatura.",function(v){return parseFloat(v)>0;})&&ok;
+    ok=req("installation","Informe o número da instalação / unidade consumidora da fatura.",function(v){return digits(v).length>=4;})&&ok;
+    return ok;
+  },
+  3:function(){
+    var ok=true;
+    ok=req("name","Informe o nome completo do titular, igual ao documento.",function(v){return v.trim().split(/\s+/).length>=2;})&&ok;
+    ok=req("cpf","Confira o CPF: ele precisa ter 11 números válidos.",validCPF)&&ok;
+    ok=req("birth","Informe a data de nascimento do titular.",function(v){
+      if(!v)return false;
+      var d=new Date(v+"T00:00:00"),now=new Date();
+      var age=now.getFullYear()-d.getFullYear()-((now<new Date(now.getFullYear(),d.getMonth(),d.getDate()))?1:0);
+      return age>=18&&age<=120;
+    })&&ok;
+    ok=req("phone","Informe um celular válido com DDD, de preferência com WhatsApp.",function(v){var d=digits(v);return d.length===10||d.length===11;})&&ok;
+    ok=req("email","Informe um e-mail válido, ex.: voce@exemplo.com.",function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());})&&ok;
+    return ok;
+  },
+  4:function(){
+    var ok=true;
+    [["docFront","docFrontOk","Envie a frente do documento em PDF, JPG ou PNG."],
+     ["docBack","docBackOk","Envie o verso do documento em PDF, JPG ou PNG."]].forEach(function(t){
+      var input=document.getElementById(t[0]);
+      if(!input.files||!input.files.length){setErr(input,t[2]);ok=false;}
+      else if(checkFile(input,document.getElementById(t[1]))!==true)ok=false;
+    });
+    return ok;
+  },
+  5:function(){
+    var a=$("#accept");
+    if(!a.checked){setErr(a,"Para concluir, confirme que leu o resumo e concorda em seguir para os termos oficiais.");return false;}
+    clearErr(a);return true;
+  }
+};
+
+/* ---------- Revisão ---------- */
+function val(id){return document.getElementById(id).value.trim();}
+function fileName(id){var i=document.getElementById(id);return i.files&&i.files[0]?i.files[0].name:"Não enviado";}
+function maskCPF(v){var d=digits(v);return d.length===11?"***."+d.slice(3,6)+"."+d.slice(6,9)+"-**":v;}
+function buildReview(){
+  var rows=[
+    ["Fatura de energia",hasBill()?fileName("billFile"):"Ainda não enviada"],
+    ["Cidade / UF",val("city")+" / "+val("uf")],
+    ["CEP",val("cep")],
+    ["Distribuidora",val("distributor")],
+    ["Consumo médio",val("consumption")+" kWh/mês"],
+    ["Nº da instalação",val("installation")],
+    ["Titular",val("name")],
+    ["CPF",maskCPF(val("cpf"))],
+    ["Celular (WhatsApp)",val("phone")],
+    ["E-mail",val("email")],
+    ["Documento (frente)",fileName("docFront")],
+    ["Documento (verso)",fileName("docBack")],
+    ["Licenciado responsável","Magdiel Unglaub (153075)"]
+  ];
+  $("#reviewList").innerHTML=rows.map(function(r){
+    return '<div class="r"><dt>'+r[0]+'</dt><dd>'+String(r[1]).replace(/[<>&"]/g,"")+'</dd></div>';
+  }).join("");
+}
+
+/* ---------- Navegação entre etapas ---------- */
+var TITLES=["Sua fatura","Endereço e consumo","Dados do titular","Documento pessoal","Termos e conferência"];
+var step=1;
+function showStep(n,dir){
+  var prev=step;
+  step=n;
+  var activeFs=null;
+  $$("fieldset[data-step]").forEach(function(fs){
+    var isTarget=parseInt(fs.getAttribute("data-step"),10)===n;
+    fs.classList.toggle("active",isTarget);
+    if(isTarget)activeFs=fs;
+  });
+  $("#stepTitle").textContent="Etapa "+n+" de 5 — "+TITLES[n-1];
+  $("#stepPct").textContent=(n*20)+"%";
+  $("#progressBar").style.width=(n*20)+"%";
+  $("#btnBack").hidden=n===1;
+  $("#btnNext").hidden=n===5;
+  $("#btnSubmit").hidden=n!==5;
+  if(n===5)buildReview();
+  if(activeFs&&dir&&!REDUCED&&HAS_GSAP){
+    gsap.fromTo(activeFs,{x:dir>0?28:-28,opacity:0},{x:0,opacity:1,duration:0.35,ease:"power3.out",clearProps:"transform,opacity"});
+  }
+  var card=$("#cadastro");
+  if(prev!==n&&card.getBoundingClientRect().top<0){
+    card.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
+  }
+}
+function firstInvalid(){
+  var el=document.querySelector("fieldset.active .field.invalid input, fieldset.active .field.invalid select");
+  if(el)el.focus({preventScroll:false});
+}
+$("#btnNext").addEventListener("click",function(){
+  if(validators[step]())showStep(step+1,1);
+  else firstInvalid();
+});
+$("#btnBack").addEventListener("click",function(){
+  $("#finalMsg").classList.remove("show");
+  showStep(step-1,-1);
+});
+$("#leadForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  if(!validators[5]()){firstInvalid();return;}
+  var btn=$("#btnSubmit");
+  btn.textContent="Conferindo dados…";
+  btn.disabled=true;
+  setTimeout(function(){
+    buildReview();
+    var msg=$("#finalMsg");
+    msg.classList.add("show");
+    if(!REDUCED&&HAS_GSAP){
+      gsap.fromTo(msg,{y:12,opacity:0},{y:0,opacity:1,duration:0.35,ease:"power3.out",clearProps:"transform,opacity"});
+    }
+    btn.textContent="Concluir e conferir envio";
+    btn.disabled=false;
+    msg.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});
+  },220);
+});
+showStep(1,0);
+
+/* ---------- Scrollspy & Sticky CTA ---------- */
+var navLinks=$$(".nav-links a");
+var navPill=$(".nav-pill");
+function setActiveNav(id){
+  var activeLink=null;
+  navLinks.forEach(function(a){
+    var match=a.getAttribute("data-spy")===id;
+    a.classList.toggle("is-active",match);
+    if(match)activeLink=a;
+  });
+  if(navPill&&activeLink){
+    navPill.style.opacity="1";
+    navPill.style.width=activeLink.offsetWidth+"px";
+    navPill.style.transform="translateX("+(activeLink.offsetLeft-3)+"px)";
+  }else if(navPill){
+    navPill.style.opacity="0";
+  }
+}
+if("IntersectionObserver" in window){
+  var spyObs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)setActiveNav(e.target.id);});
+  },{rootMargin:"-35% 0px -55% 0px"});
+  ["videos","como-funciona","simulador","duvidas","cadastro"].forEach(function(id){
+    var el=document.getElementById(id);if(el)spyObs.observe(el);
+  });
+
+  var sticky=$("#stickyCta"),hero=$("#hero");
+  if(sticky&&hero){
+    var heroPassed=false,formVisible=false;
+    var syncSticky=function(){sticky.classList.toggle("is-visible",heroPassed&&!formVisible);};
+    new IntersectionObserver(function(entries){
+      heroPassed=!entries[0].isIntersecting;syncSticky();
+    },{threshold:0.05}).observe(hero);
+    var cad=$("#cadastro");
+    if(cad){
+      new IntersectionObserver(function(entries){
+        formVisible=entries[0].isIntersecting;syncSticky();
+      },{threshold:0.1}).observe(cad);
+    }
+  }
+
+  /* Pausar marquee fora da tela */
+  var mq=$("#marqueeBand");
+  if(mq){
+    new IntersectionObserver(function(entries){
+      mq.classList.toggle("is-paused",!entries[0].isIntersecting);
+    },{threshold:0}).observe(mq);
+  }
+}
+
+/* ---------- Camada de movimento (GSAP + ScrollTrigger + Lenis) ---------- */
+if(REDUCED||!HAS_GSAP)return;
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* 1. Lenis smooth scroll */
+var lenis=null;
+if(typeof window.Lenis!=="undefined"){
+  lenis=new Lenis({lerp:0.1,smoothWheel:true});
+  lenis.on("scroll",ScrollTrigger.update);
+  gsap.ticker.add(function(time){lenis.raf(time*1000);});
+  gsap.ticker.lagSmoothing(0);
+}
+$$('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(ev){
+    var href=a.getAttribute("href");
+    if(!href||href==="#")return;
+    var target=document.querySelector(href);
+    if(target){
+      ev.preventDefault();
+      if(lenis)lenis.scrollTo(target,{offset:-72});
+      else target.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
+});
+
+/* 2. Hero entrada em sequência + palavra rotativa letra a letra */
+var heroTl=gsap.timeline({defaults:{ease:"power3.out"}});
+heroTl
+  .from(".hero-anim",{y:24,opacity:0,duration:0.7,stagger:0.08,clearProps:"transform,opacity"})
+  .from(".hero-chip",{y:14,opacity:0,duration:0.45,stagger:0.06,clearProps:"transform,opacity"},"-=0.35")
+  .from(".hero-card",{y:34,rotation:2.2,opacity:0,duration:0.8,ease:"expo.out",clearProps:"opacity"},"-=0.5");
+
+/* Palavra rotativa */
+var rotWords=$$(".rot-word");
+if(rotWords.length>1){
+  rotWords.forEach(function(w){
+    var txt=w.textContent;
+    w.textContent="";
+    for(var i=0;i<txt.length;i++){
+      var sp=document.createElement("span");
+      sp.className="rot-char";
+      sp.textContent=txt[i]===" "?"\u00A0":txt[i];
+      w.appendChild(sp);
+    }
+  });
+  var rotIdx=0;
+  setInterval(function(){
+    var curr=rotWords[rotIdx];
+    var nextIdx=(rotIdx+1)%rotWords.length;
+    var next=rotWords[nextIdx];
+    var currChars=curr.querySelectorAll(".rot-char");
+    var nextChars=next.querySelectorAll(".rot-char");
+
+    gsap.to(currChars,{
+      rotationX:80,yPercent:-55,opacity:0,duration:0.32,stagger:0.02,ease:"power2.in",
+      onComplete:function(){
+        curr.classList.remove("is-active");
+        gsap.set(currChars,{clearProps:"transform,opacity"});
+        next.classList.add("is-active");
+        gsap.fromTo(nextChars,
+          {rotationX:-85,yPercent:55,opacity:0},
+          {rotationX:0,yPercent:0,opacity:1,duration:0.38,stagger:0.025,ease:"power3.out",clearProps:"transform,opacity"}
+        );
+      }
+    });
+    rotIdx=nextIdx;
+  },2600);
+}
+
+/* 3. Saída do Hero ao rolar */
+gsap.to(".hero-copy, .hero-card",{
+  y:-32,ease:"none",
+  scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:true}
+});
+gsap.to(".hero-veil",{
+  opacity:0.42,backdropFilter:"blur(4px)",ease:"none",
+  scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:true}
+});
+
+/* 4. Reveal padrão de seção (marketing: replay ao reentrar; FAQ/Cadastro: uma vez) */
+$$(".reveal-item").forEach(function(el,idx){
+  gsap.from(el,{
+    y:24,opacity:0,duration:0.7,ease:"power3.out",clearProps:"transform,opacity",
+    scrollTrigger:{trigger:el,start:"top 88%",toggleActions:"play none none reverse"}
+  });
+});
+$$(".reveal-once").forEach(function(el){
+  gsap.from(el,{
+    y:24,opacity:0,duration:0.7,ease:"power3.out",clearProps:"transform,opacity",
+    scrollTrigger:{trigger:el,start:"top 88%",once:true}
+  });
+});
+
+/* 5. Parallax interno nos posters dos vídeos */
+$$(".poster-art").forEach(function(art){
+  gsap.fromTo(art,{y:-10},{
+    y:10,ease:"none",
+    scrollTrigger:{trigger:art.closest(".video-card"),start:"top bottom",end:"bottom top",scrub:true}
+  });
+});
+
+/* 6. Como funciona: linha vertical desenhada no scroll + ponto luminoso + checks */
+var railFill=$("#stepsRailFill"),railDot=$("#stepsRailDot"),stepsWrap=$("#stepsWrap");
+var stepItems=$$("#stepsWrap li[data-step-item]");
+if(railFill&&railDot&&stepsWrap){
+  ScrollTrigger.create({
+    trigger:stepsWrap,start:"top 75%",end:"bottom 60%",scrub:0.3,
+    onUpdate:function(self){
+      var p=self.progress;
+      railFill.style.transform="scaleY("+p+")";
+      railDot.style.opacity=p>0.02&&p<0.99?"1":"0";
+      railDot.style.top=(p*100)+"%";
+      stepItems.forEach(function(li,i){
+        var threshold=i===0?0.05:(i===1?0.48:0.88);
+        li.classList.toggle("is-lit",p>=threshold);
+      });
+    }
+  });
+}
+var checkPaths=$$("#checklist .tick path");
+if(checkPaths.length){
+  gsap.from(checkPaths,{
+    strokeDashoffset:24,duration:0.45,stagger:0.12,ease:"power2.out",
+    scrollTrigger:{trigger:"#checklist",start:"top 82%",toggleActions:"play none none reverse"}
+  });
+}
+
+/* 7. Rodapé wordmark + stagger */
+gsap.from(".footer-wordmark",{
+  y:30,opacity:0,duration:0.8,ease:"power3.out",clearProps:"transform,opacity",
+  scrollTrigger:{trigger:"#rodape",start:"top 90%",once:true}
+});
+gsap.from(".footer-stagger",{
+  y:16,opacity:0,duration:0.6,stagger:0.08,ease:"power3.out",clearProps:"transform,opacity",
+  scrollTrigger:{trigger:"#rodape",start:"top 88%",once:true}
+});
+})();
+</script>
+</body>
+</html>
